@@ -1,0 +1,16 @@
+font=JetBrainsMono Nerd Font 10
+background-color=#1a1b26ee
+text-color=#c0caf5
+border-color=#7aa2f7
+progress-color=over #7aa2f755
+border-size=2
+border-radius=12
+padding=14
+margin=10
+width=360
+height=150
+anchor=top-right
+default-timeout=6000
+max-icon-size=48
+icons=1
+group-by=app-name

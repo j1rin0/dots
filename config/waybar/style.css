@@ -1,0 +1,160 @@
+/* ---------- Tokyo Night Waybar — single flat strip ---------- */
+* {
+    border: none;
+    border-radius: 0;
+    font-family: "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 0;
+}
+
+window#waybar {
+    background: rgba(22, 23, 33, 0.94);
+    border-bottom: 1px solid rgba(122, 162, 247, 0.14);
+    color: #a9b1d6;
+}
+
+.modules-left,
+.modules-center,
+.modules-right {
+    background: transparent;
+    padding: 0 8px;
+}
+
+/* One shared surface: modules are plain text, not little cards. */
+#workspaces,
+#window,
+#clock,
+#pulseaudio,
+#network,
+#battery,
+#cpu,
+#memory,
+#custom-power {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    margin: 0;
+    padding: 0 10px;
+    color: #a9b1d6;
+}
+
+#workspaces { padding: 0 4px; }
+
+#workspaces button {
+    padding: 0 9px;
+    margin: 6px 1px;
+    min-width: 18px;
+    border-radius: 6px;
+    color: #565f89;
+    background: transparent;
+    transition: color 120ms ease, background 120ms ease;
+}
+
+#workspaces button.empty { color: #3b4261; }
+
+#workspaces button:hover {
+    color: #c0caf5;
+    background: rgba(192, 202, 245, 0.06);
+}
+
+#workspaces button.active {
+    color: #7aa2f7;
+    background: rgba(122, 162, 247, 0.10);
+    font-weight: 600;
+}
+
+#workspaces button.urgent {
+    color: #f7768e;
+    background: rgba(247, 118, 142, 0.12);
+}
+
+#window {
+    color: #565f89;
+    font-weight: 400;
+    padding: 0 12px;
+}
+
+#window.empty { color: #3b4261; }
+
+#clock {
+    color: #c0caf5;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    padding: 0 14px;
+}
+
+#pulseaudio,
+#network,
+#battery,
+#cpu,
+#memory {
+    padding: 0 9px;
+}
+
+#pulseaudio:hover,
+#network:hover,
+#battery:hover,
+#cpu:hover,
+#memory:hover {
+    color: #c0caf5;
+    background: rgba(192, 202, 245, 0.06);
+    border-radius: 6px;
+}
+
+#custom-power {
+    color: #565f89;
+    font-size: 16px;
+    padding: 0 12px;
+    margin-left: 4px;
+    border-left: 1px solid rgba(192, 202, 245, 0.10);
+}
+
+#custom-power:hover {
+    color: #f7768e;
+    background: rgba(247, 118, 142, 0.08);
+    border-radius: 6px;
+}
+
+#battery.charging { color: #9ece6a; }
+#battery.plugged { color: #9ece6a; }
+#battery.full { color: #9ece6a; }
+#battery.warning:not(.charging) { color: #e0af68; }
+
+#battery.critical:not(.charging) {
+    color: #f7768e;
+    animation: blink 1.4s steps(2, start) infinite;
+}
+
+/* ---------- tooltips & tray menu ---------- */
+tooltip {
+    background: rgba(22, 23, 33, 0.98);
+    border: 1px solid rgba(122, 162, 247, 0.22);
+    border-radius: 8px;
+}
+
+tooltip label {
+    color: #c0caf5;
+    padding: 6px;
+}
+
+menu {
+    background: #161721;
+    border: 1px solid rgba(122, 162, 247, 0.22);
+    border-radius: 8px;
+    padding: 6px;
+}
+
+menuitem {
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: #a9b1d6;
+}
+
+menuitem:hover {
+    background: rgba(122, 162, 247, 0.12);
+}
+
+@keyframes blink {
+    50% { color: #1a1b26; background: #f7768e; }
+}

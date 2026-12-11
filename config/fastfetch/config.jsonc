@@ -1,0 +1,106 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "kitty",
+        "source": "~/.config/fastfetch/art/torii.png",
+        "width": 20,
+        "padding": {
+            "top": 2,
+            "left": 3,
+            "right": 4
+        }
+    },
+    "display": {
+        "separator": "  ",
+        "key": {
+            "width": 11
+        },
+        "color": {
+            "keys": "#7dcfff",
+            "separator": "#3b4261"
+        },
+        "percent": {
+            "type": 3
+        },
+        "bar": {
+            "char": {
+                "elapsed": "█",
+                "total": "░"
+            },
+            "border": null,
+            "color": {
+                "elapsed": "#7aa2f7",
+                "total": "#3b4261"
+            },
+            "width": 9
+        }
+    },
+    "modules": [
+        {
+            "type": "title",
+            "color": {
+                "user": "#7dcfff",
+                "at": "#565f89",
+                "host": "#bb9af7"
+            }
+        },
+        {
+            "type": "custom",
+            "format": "{##565f89}  tokyo night  ·  hyprland  ·  arch linux{#}"
+        },
+        {
+            "type": "custom",
+            "format": " "
+        },
+        {
+            "type": "custom",
+            "format": "{##7aa2f7}▌{##c0caf5} SYSTEM{##414868}  ──────────────────────────{#}"
+        },
+        { "type": "os", "key": "OS" },
+        { "type": "host", "key": "Host" },
+        { "type": "kernel", "key": "Kernel" },
+        { "type": "uptime", "key": "Uptime" },
+        { "type": "packages", "key": "Packages" },
+        { "type": "custom", "format": " " },
+        {
+            "type": "custom",
+            "format": "{##bb9af7}▌{##c0caf5} HARDWARE{##414868}  ──────────────────────────{#}"
+        },
+        { "type": "cpu", "key": "CPU" },
+        { "type": "gpu", "key": "GPU" },
+        {
+            "type": "memory",
+            "key": "Memory",
+            "format": "{used} / {total}  {percentage-bar}  {percentage}"
+        },
+        {
+            "type": "disk",
+            "key": "Disk",
+            "folders": "/",
+            "format": "{size-used} / {size-total}  {size-percentage-bar}  {size-percentage}"
+        },
+        { "type": "custom", "format": " " },
+        {
+            "type": "custom",
+            "format": "{##7dcfff}▌{##c0caf5} SESSION{##414868}  ──────────────────────────{#}"
+        },
+        { "type": "wm", "key": "WM" },
+        { "type": "terminal", "key": "Terminal" },
+        {
+            "type": "wifi",
+            "key": "WiFi",
+            "format": "{ssid}  {signal-quality-bar}  {signal-quality}  ·  {band} GHz  ·  {security}"
+        },
+        {
+            "type": "battery",
+            "key": "Battery",
+            "format": "{capacity-bar}  {capacity}  ·  {time-formatted} remaining  [{status}]"
+        },
+        { "type": "custom", "format": " " },
+        {
+            "type": "colors",
+            "symbol": "circle",
+            "padding": 1
+        }
+    ]
+}

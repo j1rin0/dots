@@ -1,0 +1,120 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 38,
+    "spacing": 6,
+    "margin-top": 0,
+    "margin-left": 0,
+    "margin-right": 0,
+
+    "modules-left": ["hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right": ["pulseaudio", "network", "battery", "cpu", "memory", "custom/power"],
+
+    "hyprland/workspaces": {
+        "format": "{id}",
+        "on-click": "activate",
+        "sort-by-number": true,
+        "persistent-workspaces": {
+            "eDP-1": 5
+        }
+    },
+
+    "hyprland/window": {
+        "format": "{title}",
+        "max-length": 55,
+        "separate-outputs": true,
+        "tooltip": false,
+        "rewrite": {
+            "(.*) — Mozilla Firefox": "󰈹  $1",
+            "(.*) - Visual Studio Code": "󰨞  $1",
+            "(.*) — kitty": "󰆍  $1",
+            "(.*) — OpenCode": "󰚩  $1"
+        }
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%a %d %b}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh clock",
+        "on-click-right": "$HOME/.config/hypr/scripts/calendar-toggle.sh",
+        "calendar": {
+            "mode": "month",
+            "mode-mon-col": 1,
+            "weeks-pos": "right",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#bb9af7'><b>{}</b></span>",
+                "days": "<span color='#c0caf5'>{}</span>",
+                "today": "<span color='#7aa2f7'><b><u>{}</u></b></span>"
+            }
+        }
+    },
+
+    "pulseaudio": {
+        "format": "<span color='#565f89'>{icon}</span>  {volume}%",
+        "format-muted": "󰖁  mute",
+        "format-icons": {
+            "default": ["󰕿", "󰖀", "󰕾"]
+        },
+        "tooltip-format": "{desc}",
+        "scroll-step": 2,
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh audio",
+        "on-click-middle": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "pavucontrol",
+        "on-scroll-up": "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 2%+",
+        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
+    },
+
+    "network": {
+        "interval": 30,
+        "format-wifi": "<span color='#565f89'>󰖩</span>  {signalStrength}%",
+        "format-ethernet": "<span color='#565f89'>󰈀</span>  {ifname}",
+        "format-disconnected": "<span color='#565f89'>󰤮</span>  off",
+        "tooltip-format-wifi": "{essid}\n{ipaddr}\n{signalStrength}%",
+        "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
+        "tooltip-format-disconnected": "Disconnected",
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh network",
+        "on-click-right": "nm-connection-editor"
+    },
+
+    "battery": {
+        "interval": 30,
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "<span color='#565f89'>{icon}</span>  {capacity}%",
+        "format-charging": "󰂄  {capacity}%",
+        "format-plugged": "󰂄  {capacity}%",
+        "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "tooltip-format": "{timeTo}  ·  {capacity}%",
+        "tooltip-format-charging": "{timeTo} until full",
+        "tooltip-format-full": "Fully charged",
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh battery",
+        "on-click-right": "~/.config/hypr/scripts/powermenu.sh"
+    },
+
+    "cpu": {
+        "interval": 3,
+        "format": "<span color='#565f89'>󰻠</span>  {usage}%",
+        "tooltip-format": "CPU  {usage}%  ·  {avg_frequency} GHz",
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh cpu",
+        "on-click-right": "kitty -e btop"
+    },
+
+    "memory": {
+        "interval": 5,
+        "format": "<span color='#565f89'>󰍛</span>  {percentage}%",
+        "tooltip-format": "RAM  {used} / {total} GiB",
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh memory",
+        "on-click-right": "kitty -e btop"
+    },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": false,
+        "on-click": "~/.config/hypr/scripts/powermenu.sh"
+    }
+}

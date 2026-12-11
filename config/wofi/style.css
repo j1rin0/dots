@@ -1,0 +1,59 @@
+/* ---------- Tokyo Night Wofi ---------- */
+window {
+    margin: 0px;
+    border: 2px solid #7aa2f7;
+    border-radius: 14px;
+    background-color: rgba(26, 27, 38, 0.96);
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 14px;
+}
+
+#input {
+    margin: 10px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    color: #c0caf5;
+    background-color: rgba(52, 59, 88, 0.6);
+}
+
+#input:focus {
+    border: 1px solid #7dcfff;
+}
+
+#inner-box {
+    margin: 6px 10px 12px 10px;
+    background-color: transparent;
+}
+
+#outer-box {
+    margin: 0;
+    background-color: transparent;
+}
+
+#scroll {
+    margin: 0;
+}
+
+#text {
+    margin: 4px;
+    color: #c0caf5;
+}
+
+#text:selected {
+    color: #1a1b26;
+    font-weight: bold;
+}
+
+#entry {
+    padding: 7px 10px;
+    border-radius: 10px;
+}
+
+#entry:selected {
+    background: linear-gradient(135deg, #7aa2f7, #bb9af7);
+}
+
+#img {
+    margin-right: 10px;
+}

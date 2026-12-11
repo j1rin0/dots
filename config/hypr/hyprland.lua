@@ -1,0 +1,323 @@
+-- ============================================================
+--  Hyprland — Tokyo Night rice (Lua config, Hyprland 0.57+)
+--  Reload: hyprctl reload      Validate: Hyprland --verify-config
+-- ============================================================
+
+------------------
+---- PROGRAMS ----
+------------------
+local terminal    = "kitty"
+local fileManager = "thunar"
+local menu        = "$HOME/.config/hypr/scripts/wofi-toggle.sh launcher wofi --show drun"
+
+------------------
+---- MONITORS ----
+------------------
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto",
+    scale    = 1.0,
+})
+
+-------------------------
+---- ENVIRONMENT -------
+-------------------------
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("QT_QPA_PLATFORM", "wayland")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("GDK_BACKEND", "wayland,x11")
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_TYPE", "wayland")
+hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+hl.env("MOZ_ENABLE_WAYLAND", "1")
+
+------------------
+---- AUTOSTART ----
+------------------
+hl.on("hyprland.start", function()
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("mako")
+    hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
+    -- hl.exec_cmd("hypridle")
+    -- nm-applet is redundant with waybar's network module (saves ~40 MB).
+    -- hl.exec_cmd("nm-applet --indicator")
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+end)
+
+------------------------
+---- LOOK AND FEEL ----
+------------------------
+hl.config({
+    general = {
+        gaps_in     = 5,
+        gaps_out    = 10,
+        border_size = 2,
+        col = {
+            active_border   = { colors = { "rgba(7aa2f7ff)", "rgba(bb9af7ff)" }, angle = 45 },
+            inactive_border = "rgba(414868aa)",
+        },
+        resize_on_border = true,
+        allow_tearing    = false,
+        layout           = "dwindle",
+    },
+
+    decoration = {
+        rounding         = 12,
+        active_opacity   = 1.0,
+        inactive_opacity = 0.96,
+        shadow = {
+            enabled      = true,
+            range        = 14,
+            render_power = 2,
+            color        = 0xcc0b0b12,
+        },
+        blur = {
+            enabled           = true,
+            size              = 4,
+            passes            = 2,
+            vibrancy          = 0.15,
+            new_optimizations = true,
+        },
+    },
+
+    -- Keep the hardware cursor alive at the panel rate.  The default 24 Hz
+    -- minimum is what makes the pointer feel like it is running at 10 fps
+    -- while the GPU is busy.
+    cursor = {
+        min_refresh_rate    = 60,
+        no_hardware_cursors = 0,
+    },
+
+    -- async_commit reduces hardware-cursor latency; the new scheduler adds
+    -- triple buffering only when the GPU cannot keep up.
+    render = {
+        async_commit          = true,
+        new_render_scheduling = true,
+    },
+
+    animations = { enabled = true },
+
+    misc = {
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
+    },
+})
+
+-- Curves: expo-out for movement, a soft ease for fades, and a tiny
+-- overshoot on window open so new windows land with a bit of character.
+hl.curve("expoOut",  { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })
+hl.curve("soft",     { type = "bezier", points = { { 0.25, 0.1 }, { 0.25, 1 } } })
+hl.curve("overshoot",{ type = "bezier", points = { { 0.34, 1.02 }, { 0.64, 1 } } })
+
+hl.animation({ leaf = "global",           enabled = true, speed = 7, bezier = "soft" })
+hl.animation({ leaf = "windows",          enabled = true, speed = 4, bezier = "overshoot" })
+hl.animation({ leaf = "windowsIn",        enabled = true, speed = 4, bezier = "expoOut", style = "popin 88%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 3, bezier = "soft",    style = "popin 84%" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 4, bezier = "expoOut" })
+hl.animation({ leaf = "border",           enabled = true, speed = 6, bezier = "soft" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 5, bezier = "soft" })
+hl.animation({ leaf = "fadeIn",           enabled = true, speed = 5, bezier = "soft" })
+hl.animation({ leaf = "fadeOut",          enabled = true, speed = 4, bezier = "soft" })
+hl.animation({ leaf = "fadeLayers",       enabled = true, speed = 5, bezier = "soft" })
+hl.animation({ leaf = "layers",           enabled = true, speed = 4, bezier = "soft" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 5, bezier = "expoOut", style = "slidefade 15%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "expoOut", style = "slidefadevert 12%" })
+hl.animation({ leaf = "zoomFactor",       enabled = true, speed = 4, bezier = "expoOut" })
+
+hl.config({
+    dwindle = {
+        preserve_split = true,
+    },
+    master = {
+        new_status = "master",
+    },
+})
+
+----------------
+---- INPUT ----
+----------------
+hl.config({
+    input = {
+        kb_layout  = "us",
+        follow_mouse = 1,
+        sensitivity  = 0,
+        numlock_by_default = true,
+        touchpad = {
+            natural_scroll      = true,
+            tap_to_click        = true,
+            disable_while_typing = true,
+            clickfinger_behavior = true,
+        },
+    },
+})
+
+hl.gesture({
+    fingers   = 3,
+    direction = "horizontal",
+    action    = "workspace",
+})
+
+---------------------------
+---- KEYBINDINGS ----
+---------------------------
+-- Mirrors ilyamiro's Hyprland dots (serpantinum branch).
+-- His panel keys call his own quickshell shell (serpantinumd); the same
+-- keys here are wired to the local waybar / wofi / KDE tools instead.
+local mainMod = "SUPER"
+
+-- Mouse: SUPER + LMB drag to move, SUPER + RMB drag to resize
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- Window management
+hl.bind("ALT + F4",                hl.dsp.window.close())
+hl.bind(mainMod .. " + Q",         hl.dsp.window.close())
+hl.bind(mainMod .. " + ALT + F",   hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
+
+-- Resize: SUPER + SHIFT + arrows (repeating)
+hl.bind(mainMod .. " + SHIFT + Left",  hl.dsp.window.resize({ x = -50, y = 0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + Right", hl.dsp.window.resize({ x = 50,  y = 0, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + Up",    hl.dsp.window.resize({ x = 0, y = -50, relative = true }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + Down",  hl.dsp.window.resize({ x = 0, y = 50,  relative = true }), { repeating = true })
+
+-- Move windows: SUPER + CTRL + arrows
+hl.bind(mainMod .. " + CTRL + Left",  hl.dsp.window.move({ direction = "l" }))
+hl.bind(mainMod .. " + CTRL + Right", hl.dsp.window.move({ direction = "r" }))
+hl.bind(mainMod .. " + CTRL + Up",    hl.dsp.window.move({ direction = "u" }))
+hl.bind(mainMod .. " + CTRL + Down",  hl.dsp.window.move({ direction = "d" }))
+
+-- Focus: SUPER + arrows
+hl.bind(mainMod .. " + Left",  hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
+hl.bind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
+
+-- Applications
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + F",      hl.dsp.exec_cmd("firefox"))
+hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd(fileManager))
+
+-- Shell panels / toggles (ilymiro: serpantinum msg toggle ...)
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("hyprctl reload"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("cliphist list | wofi --dmenu | cliphist decode | wl-copy"))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("playerctl play-pause"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("kitty -e btop"))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/wallpaper-picker.sh"))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/calendar-toggle.sh"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("nm-connection-editor"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("pavucontrol"))
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("systemsettings"))
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
+
+-- Media
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPause",      hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPlay",       hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPrev",       hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+hl.bind("XF86AudioNext",       hl.dsp.exec_cmd("playerctl next"),       { locked = true })
+hl.bind("XF86AudioMicMute",    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),      { locked = true, repeating = true })
+hl.bind("XF86AudioMute",       hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),        { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),        { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+
+-- Brightness
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -q set 5%-"),  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl -q set +5%"), { locked = true, repeating = true })
+
+-- Screenshots (Print / edit variants; no annotation tool installed here)
+hl.bind("Print",                hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/screenshot.sh area"))
+hl.bind("SHIFT + Print",        hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/screenshot.sh area"))
+hl.bind("SUPER + Print",        hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/screenshot.sh full"))
+hl.bind("SUPER + SHIFT + Print", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/screenshot.sh full"))
+
+-- Lock
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("hyprlock"), { locked = true })
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"), { repeating = true, locked = true })
+
+-- Workspaces 1-10
+for i = 1, 10 do
+    local key = i % 10
+    hl.bind(mainMod .. " + " .. key,         hl.dsp.focus({ workspace = i }))
+    hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+end
+
+-- Kept from the Tokyo Night rice (no equivalent in ilymiro's config)
+hl.bind(mainMod .. " + Escape",    hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/powermenu.sh"))
+hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exit())
+
+------------------------------
+---- WINDOWS AND LAYERS ----
+------------------------------
+hl.window_rule({
+    name  = "float-pavucontrol",
+    match = { class = "^(pavucontrol)$" },
+    float = true,
+    size  = "800 600",
+    center = true,
+})
+
+hl.window_rule({
+    name  = "float-nm-editor",
+    match = { class = "^(nm-connection-editor)$" },
+    float = true,
+    size  = "900 650",
+    center = true,
+})
+
+hl.window_rule({
+    name  = "float-blueman",
+    match = { class = "^(blueman-manager)$" },
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    name  = "suppress-maximize",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+
+hl.window_rule({
+    name  = "kitty-opacity",
+    match = { class = "^(kitty)$" },
+    opacity = "0.92 0.85",
+})
+
+hl.window_rule({
+    name  = "thunar-opacity",
+    match = { class = "^(thunar)$" },
+    opacity = "0.96 0.90",
+})
+
+hl.window_rule({
+    name  = "firefox-workspace",
+    match = { class = "^(firefox)$" },
+    workspace = "2 silent",
+})
+
+-- Blur the bars / launchers / notifications
+hl.layer_rule({
+    name  = "blur-waybar",
+    match = { namespace = "^(waybar)$" },
+    blur  = true,
+})
+
+hl.layer_rule({
+    name  = "blur-wofi",
+    match = { namespace = "^(wofi)$" },
+    blur  = true,
+})
+
+hl.layer_rule({
+    name  = "blur-notifications",
+    match = { namespace = "^(notifications)$" },
+    blur  = true,
+})
