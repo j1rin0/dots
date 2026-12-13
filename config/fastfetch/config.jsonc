@@ -16,8 +16,8 @@
             "width": 11
         },
         "color": {
-            "keys": "#7dcfff",
-            "separator": "#3b4261"
+            "keys": "#6ee7d8",
+            "separator": "#3a2a4d"
         },
         "percent": {
             "type": 3
@@ -29,8 +29,8 @@
             },
             "border": null,
             "color": {
-                "elapsed": "#7aa2f7",
-                "total": "#3b4261"
+                "elapsed": "#ff5c9e",
+                "total": "#3a2a4d"
             },
             "width": 9
         }
@@ -39,14 +39,14 @@
         {
             "type": "title",
             "color": {
-                "user": "#7dcfff",
-                "at": "#565f89",
-                "host": "#bb9af7"
+                "user": "#ffa657",
+                "at": "#8e7aa6",
+                "host": "#c77dff"
             }
         },
         {
             "type": "custom",
-            "format": "{##565f89}  tokyo night  ·  hyprland  ·  arch linux{#}"
+            "format": "{##8e7aa6}  neon dusk  ·  hyprland  ·  arch linux{#}"
         },
         {
             "type": "custom",
@@ -54,7 +54,7 @@
         },
         {
             "type": "custom",
-            "format": "{##7aa2f7}▌{##c0caf5} SYSTEM{##414868}  ──────────────────────────{#}"
+            "format": "{##ff5c9e}▌{##f7edff} SYSTEM{##3a2a4d}  ──────────────────────────{#}"
         },
         { "type": "os", "key": "OS" },
         { "type": "host", "key": "Host" },
@@ -64,7 +64,7 @@
         { "type": "custom", "format": " " },
         {
             "type": "custom",
-            "format": "{##bb9af7}▌{##c0caf5} HARDWARE{##414868}  ──────────────────────────{#}"
+            "format": "{##c77dff}▌{##f7edff} HARDWARE{##3a2a4d}  ──────────────────────────{#}"
         },
         { "type": "cpu", "key": "CPU" },
         { "type": "gpu", "key": "GPU" },
@@ -82,7 +82,7 @@
         { "type": "custom", "format": " " },
         {
             "type": "custom",
-            "format": "{##7dcfff}▌{##c0caf5} SESSION{##414868}  ──────────────────────────{#}"
+            "format": "{##6ee7d8}▌{##f7edff} SESSION{##3a2a4d}  ──────────────────────────{#}"
         },
         { "type": "wm", "key": "WM" },
         { "type": "terminal", "key": "Terminal" },

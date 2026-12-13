@@ -45,15 +45,15 @@
             "weeks-pos": "right",
             "on-scroll": 1,
             "format": {
-                "months": "<span color='#bb9af7'><b>{}</b></span>",
-                "days": "<span color='#c0caf5'>{}</span>",
-                "today": "<span color='#7aa2f7'><b><u>{}</u></b></span>"
+                "months": "<span color='#c77dff'><b>{}</b></span>",
+                "days": "<span color='#f7edff'>{}</span>",
+                "today": "<span color='#ff5c9e'><b><u>{}</u></b></span>"
             }
         }
     },
 
     "pulseaudio": {
-        "format": "<span color='#565f89'>{icon}</span>  {volume}%",
+        "format": "<span color='#ffe08a'>{icon}</span>  {volume}%",
         "format-muted": "󰖁  mute",
         "format-icons": {
             "default": ["󰕿", "󰖀", "󰕾"]
@@ -69,9 +69,9 @@
 
     "network": {
         "interval": 30,
-        "format-wifi": "<span color='#565f89'>󰖩</span>  {signalStrength}%",
-        "format-ethernet": "<span color='#565f89'>󰈀</span>  {ifname}",
-        "format-disconnected": "<span color='#565f89'>󰤮</span>  off",
+        "format-wifi": "<span color='#6ee7d8'>󰖩</span>  {signalStrength}%",
+        "format-ethernet": "<span color='#6ee7d8'>󰈀</span>  {ifname}",
+        "format-disconnected": "<span color='#8e7aa6'>󰤮</span>  off",
         "tooltip-format-wifi": "{essid}\n{ipaddr}\n{signalStrength}%",
         "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
         "tooltip-format-disconnected": "Disconnected",
@@ -85,7 +85,7 @@
             "warning": 30,
             "critical": 15
         },
-        "format": "<span color='#565f89'>{icon}</span>  {capacity}%",
+        "format": "<span color='#ffa657'>{icon}</span>  {capacity}%",
         "format-charging": "󰂄  {capacity}%",
         "format-plugged": "󰂄  {capacity}%",
         "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
@@ -98,7 +98,7 @@
 
     "cpu": {
         "interval": 3,
-        "format": "<span color='#565f89'>󰻠</span>  {usage}%",
+        "format": "<span color='#ff5c9e'>󰻠</span>  {usage}%",
         "tooltip-format": "CPU  {usage}%  ·  {avg_frequency} GHz",
         "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh cpu",
         "on-click-right": "kitty -e btop"
@@ -106,7 +106,7 @@
 
     "memory": {
         "interval": 5,
-        "format": "<span color='#565f89'>󰍛</span>  {percentage}%",
+        "format": "<span color='#c77dff'>󰍛</span>  {percentage}%",
         "tooltip-format": "RAM  {used} / {total} GiB",
         "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh memory",
         "on-click-right": "kitty -e btop"

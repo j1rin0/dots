@@ -1,8 +1,8 @@
 font=JetBrainsMono Nerd Font 10
-background-color=#1a1b26ee
-text-color=#c0caf5
-border-color=#7aa2f7
-progress-color=over #7aa2f755
+background-color=#17111fee
+text-color=#f7edff
+border-color=#ff5c9e
+progress-color=over #ff5c9e55
 border-size=2
 border-radius=12
 padding=14

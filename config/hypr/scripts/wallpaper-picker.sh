@@ -13,6 +13,21 @@ if [[ -z ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
 fi
 export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"
 
+# Second SUPER + W closes the gallery.
+state="$XDG_RUNTIME_DIR/hypr-wallpaper.pid"
+selfile="$XDG_RUNTIME_DIR/hypr-wallpaper-sel"
+if [[ -f $state ]]; then
+    pid="$(cat "$state" 2>/dev/null || true)"
+    if [[ -n ${pid:-} && $pid =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+        kill "$pid" 2>/dev/null || true
+        rm -f "$state"
+        exit 0
+    fi
+    rm -f "$state"
+fi
+rm -f "$selfile"
+trap 'rm -f "$state" "$selfile"' EXIT
+
 MAGICK="$(command -v magick || command -v convert || true)"
 [[ -n $MAGICK ]] || MAGICK=/usr/sbin/magick
 [[ -x $MAGICK ]] || MAGICK=""
@@ -63,11 +78,11 @@ tile() {
     [[ -z $MAGICK || -z $THUMB_DIR ]] && return
     local font
     font="$(fc-match -f '%{file}' 'NotoSans-Bold' 2>/dev/null | head -1)"
-    local colors='#7aa2f7-#bb9af7'
-    [[ $name == close ]] && colors='#24283b-#1a1b26'
+    local colors='#ff5c9e-#c77dff'
+    [[ $name == close ]] && colors='#2a1f38-#17111f'
     "$MAGICK" -size 440x248 "gradient:$colors" -gravity center \
-        -font "$font" -pointsize 38 -fill "${4:-#1a1b26}" -annotate +0-12 "$title" \
-        -pointsize 16 -fill "${5:-#1a1b26}" -annotate +0+34 "$subtitle" \
+        -font "$font" -pointsize 38 -fill "${4:-#17111f}" -annotate +0-12 "$title" \
+        -pointsize 16 -fill "${5:-#17111f}" -annotate +0+34 "$subtitle" \
         -depth 8 -strip "$path" 2>/dev/null || return
     printf '%s\n' "$path"
 }
@@ -89,7 +104,7 @@ for f in "${files[@]}"; do
     entries+=("img:${thumb}:text:${display}")
 done
 
-random_tile="$(tile random 'RANDOM' 'surprise me' '#1a1b26' '#1a1b26' || true)"
+random_tile="$(tile random 'RANDOM' 'surprise me' '#17111f' '#17111f' || true)"
 if [[ -n $random_tile ]]; then
     entries+=("img:${random_tile}:text:Random")
 else
@@ -98,7 +113,7 @@ fi
 labels+=("Random")
 sources+=("__random__")
 
-close_tile="$(tile close 'CLOSE' 'esc' '#c0caf5' '#565f89' || true)"
+close_tile="$(tile close 'CLOSE' 'esc' '#f7edff' '#8e7aa6' || true)"
 if [[ -n $close_tile ]]; then
     entries+=("img:${close_tile}:text:Close")
 else
@@ -107,10 +122,16 @@ fi
 labels+=("Close")
 sources+=("__close__")
 
-choice="$(printf '%s\n' "${entries[@]}" |
+printf '%s\n' "${entries[@]}" |
     wofi --conf "$HOME/.config/wofi/wallpaper.conf" \
          --style "$HOME/.config/wofi/wallpaper.css" \
-         --dmenu --prompt 'Wallpaper')" || exit 0
+         --dmenu --prompt 'Wallpaper' >"$selfile" &
+pid=$!
+printf '%s\n' "$pid" >"$state"
+wait "$pid" 2>/dev/null || true
+rm -f "$state"
+choice="$(cat "$selfile" 2>/dev/null || true)"
+rm -f "$selfile"
 [[ -n $choice ]] || exit 0
 
 # wofi can return either the bare label or the full image escape line.

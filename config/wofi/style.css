@@ -1,28 +1,28 @@
-/* ---------- Tokyo Night Wofi ---------- */
+/* ---------- Neon Dusk Wofi ---------- */
 window {
     margin: 0px;
-    border: 2px solid #7aa2f7;
-    border-radius: 14px;
-    background-color: rgba(26, 27, 38, 0.96);
+    border: 2px solid #ff5c9e;
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(30, 22, 41, 0.98), rgba(23, 17, 31, 0.98));
     font-family: "JetBrainsMono Nerd Font";
     font-size: 14px;
 }
 
 #input {
-    margin: 10px;
+    margin: 12px;
     padding: 10px 14px;
-    border: none;
-    border-radius: 10px;
-    color: #c0caf5;
-    background-color: rgba(52, 59, 88, 0.6);
+    border: 1px solid rgba(199, 125, 255, 0.35);
+    border-radius: 12px;
+    color: #f7edff;
+    background-color: rgba(58, 42, 77, 0.55);
 }
 
 #input:focus {
-    border: 1px solid #7dcfff;
+    border: 1px solid #ffa657;
 }
 
 #inner-box {
-    margin: 6px 10px 12px 10px;
+    margin: 4px 12px 14px 12px;
     background-color: transparent;
 }
 
@@ -37,21 +37,21 @@ window {
 
 #text {
     margin: 4px;
-    color: #c0caf5;
+    color: #f7edff;
 }
 
 #text:selected {
-    color: #1a1b26;
-    font-weight: bold;
+    color: #17111f;
+    font-weight: 700;
 }
 
 #entry {
-    padding: 7px 10px;
+    padding: 8px 10px;
     border-radius: 10px;
 }
 
 #entry:selected {
-    background: linear-gradient(135deg, #7aa2f7, #bb9af7);
+    background: linear-gradient(135deg, #ff5c9e, #ffa657);
 }
 
 #img {

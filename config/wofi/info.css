@@ -1,8 +1,8 @@
-/* ---------- Tokyo Night detail panel ---------- */
+/* ---------- Neon Dusk detail panel ---------- */
 window {
-    border: 1px solid rgba(122, 162, 247, 0.28);
-    border-radius: 18px;
-    background: rgba(22, 23, 33, 0.97);
+    border: 1px solid rgba(255, 92, 158, 0.30);
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(30, 22, 41, 0.98), rgba(23, 17, 31, 0.98));
     font-family: "JetBrainsMono Nerd Font";
     font-size: 13px;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
@@ -42,5 +42,5 @@ window {
 }
 
 #text {
-    color: #c0caf5;
+    color: #f7edff;
 }

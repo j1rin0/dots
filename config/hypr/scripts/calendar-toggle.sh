@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SUPER + S — toggle the Tokyo Night year calendar.
+# SUPER + S — toggle the Neon Dusk year calendar.
 set -euo pipefail
 
 state="${XDG_RUNTIME_DIR:-/tmp}/hypr-calendar.pid"

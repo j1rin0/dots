@@ -1,4 +1,4 @@
-/* ---------- Tokyo Night Waybar — single flat strip ---------- */
+/* ---------- Neon Dusk Waybar — single flat strip ---------- */
 * {
     border: none;
     border-radius: 0;
@@ -9,9 +9,9 @@
 }
 
 window#waybar {
-    background: rgba(22, 23, 33, 0.94);
-    border-bottom: 1px solid rgba(122, 162, 247, 0.14);
-    color: #a9b1d6;
+    background: rgba(23, 17, 31, 0.94);
+    border-bottom: 1px solid rgba(255, 92, 158, 0.20);
+    color: #cbb8e0;
 }
 
 .modules-left,
@@ -36,7 +36,7 @@ window#waybar {
     border-radius: 0;
     margin: 0;
     padding: 0 10px;
-    color: #a9b1d6;
+    color: #cbb8e0;
 }
 
 #workspaces { padding: 0 4px; }
@@ -46,40 +46,41 @@ window#waybar {
     margin: 6px 1px;
     min-width: 18px;
     border-radius: 6px;
-    color: #565f89;
+    color: #8e7aa6;
     background: transparent;
     transition: color 120ms ease, background 120ms ease;
 }
 
-#workspaces button.empty { color: #3b4261; }
+#workspaces button.empty { color: #4d3866; }
 
 #workspaces button:hover {
-    color: #c0caf5;
-    background: rgba(192, 202, 245, 0.06);
+    color: #f7edff;
+    background: rgba(247, 237, 255, 0.06);
 }
 
 #workspaces button.active {
-    color: #7aa2f7;
-    background: rgba(122, 162, 247, 0.10);
+    color: #ff5c9e;
+    background: rgba(255, 92, 158, 0.14);
     font-weight: 600;
 }
 
 #workspaces button.urgent {
-    color: #f7768e;
-    background: rgba(247, 118, 142, 0.12);
+    color: #ff6b81;
+    background: rgba(255, 107, 129, 0.16);
 }
 
 #window {
-    color: #565f89;
+    color: #8e7aa6;
     font-weight: 400;
     padding: 0 12px;
 }
 
-#window.empty { color: #3b4261; }
+#window.empty { color: #4d3866; }
 
+/* The clock is the one deliberately hot element in the strip. */
 #clock {
-    color: #c0caf5;
-    font-weight: 600;
+    color: #ff79c6;
+    font-weight: 700;
     letter-spacing: 0.4px;
     padding: 0 14px;
 }
@@ -97,50 +98,50 @@ window#waybar {
 #battery:hover,
 #cpu:hover,
 #memory:hover {
-    color: #c0caf5;
-    background: rgba(192, 202, 245, 0.06);
+    color: #f7edff;
+    background: rgba(247, 237, 255, 0.06);
     border-radius: 6px;
 }
 
 #custom-power {
-    color: #565f89;
+    color: #8e7aa6;
     font-size: 16px;
     padding: 0 12px;
     margin-left: 4px;
-    border-left: 1px solid rgba(192, 202, 245, 0.10);
+    border-left: 1px solid rgba(247, 237, 255, 0.10);
 }
 
 #custom-power:hover {
-    color: #f7768e;
-    background: rgba(247, 118, 142, 0.08);
+    color: #ff6b81;
+    background: rgba(255, 107, 129, 0.10);
     border-radius: 6px;
 }
 
-#battery.charging { color: #9ece6a; }
-#battery.plugged { color: #9ece6a; }
-#battery.full { color: #9ece6a; }
-#battery.warning:not(.charging) { color: #e0af68; }
+#battery.charging { color: #7ee787; }
+#battery.plugged { color: #7ee787; }
+#battery.full { color: #7ee787; }
+#battery.warning:not(.charging) { color: #ffe08a; }
 
 #battery.critical:not(.charging) {
-    color: #f7768e;
+    color: #ff6b81;
     animation: blink 1.4s steps(2, start) infinite;
 }
 
 /* ---------- tooltips & tray menu ---------- */
 tooltip {
-    background: rgba(22, 23, 33, 0.98);
-    border: 1px solid rgba(122, 162, 247, 0.22);
+    background: rgba(23, 17, 31, 0.98);
+    border: 1px solid rgba(255, 92, 158, 0.24);
     border-radius: 8px;
 }
 
 tooltip label {
-    color: #c0caf5;
+    color: #f7edff;
     padding: 6px;
 }
 
 menu {
-    background: #161721;
-    border: 1px solid rgba(122, 162, 247, 0.22);
+    background: #1e1629;
+    border: 1px solid rgba(255, 92, 158, 0.24);
     border-radius: 8px;
     padding: 6px;
 }
@@ -148,13 +149,13 @@ menu {
 menuitem {
     padding: 6px 10px;
     border-radius: 6px;
-    color: #a9b1d6;
+    color: #cbb8e0;
 }
 
 menuitem:hover {
-    background: rgba(122, 162, 247, 0.12);
+    background: rgba(255, 92, 158, 0.14);
 }
 
 @keyframes blink {
-    50% { color: #1a1b26; background: #f7768e; }
+    50% { color: #17111f; background: #ff6b81; }
 }

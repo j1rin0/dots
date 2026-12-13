@@ -25,14 +25,14 @@ if [[ -f $state ]]; then
     rm -f "$state"
 fi
 
-ACCENT="#7aa2f7"
-CYAN="#7dcfff"
-PURPLE="#bb9af7"
-GREEN="#9ece6a"
-YELLOW="#e0af68"
-RED="#f7768e"
-MUTED="#565f89"
-TEXT="#c0caf5"
+ACCENT="#ff5c9e"
+CYAN="#6ee7d8"
+PURPLE="#c77dff"
+GREEN="#7ee787"
+YELLOW="#ffe08a"
+RED="#ff6b81"
+MUTED="#8e7aa6"
+TEXT="#f7edff"
 
 esc() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 c()   { printf '<span foreground="%s">%s</span>' "$1" "$(esc "$2")"; }
@@ -54,7 +54,7 @@ bar() {
     (( pct < 100 && filled >= width )) && filled=$(( width - 1 ))
     for ((i = 0; i < filled; i++)); do f+="█"; done
     for ((i = filled; i < width; i++)); do e+="░"; done
-    printf '%s%s' "$(c "$color" "$f")" "$(c "#3b4261" "$e")"
+    printf '%s%s' "$(c "$color" "$f")" "$(c "#4d3866" "$e")"
 }
 
 human() {
