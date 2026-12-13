@@ -23,10 +23,15 @@ PLAYER = "/usr/sbin/pw-play"
 EVENT = struct.Struct("llHHi")
 EV_KEY = 1
 MIN_GAP = 0.045  # seconds between pops
-KEY_LIMIT = 0x110  # below BTN_MOUSE == keyboard keys
-
-# Modifiers and locks: they are not "typing", so they stay silent.
-SILENT = {29, 97, 42, 54, 56, 100, 125, 126, 58, 69, 70, 99, 0}
+# Text keys only: letters, digits, punctuation, space, enter, tab, backspace.
+TEXT_KEYS = (
+    set(range(2, 14))          # 1..0 - =
+    | {14, 15, 28}             # backspace, tab, enter
+    | set(range(16, 28))       # q..p [ ]
+    | set(range(30, 42))       # a..l ; ' `
+    | set(range(43, 54))       # \ z..m , . /
+    | {57}                     # space
+)
 
 
 def wofi_open() -> bool:
@@ -51,6 +56,9 @@ def wofi_open() -> bool:
 def play() -> None:
     if not os.path.exists(SOUND):
         return
+    debug = os.environ.get("KEYSOUND_DEBUG")
+    if debug:
+        print("pop", flush=True)
     # Reap players that already finished so fast typing cannot leave zombies.
     while True:
         try:
@@ -106,6 +114,10 @@ def main() -> int:
         return 0
 
     fds = devices()
+    if "--device" in sys.argv:
+        # Debug hook: read events from a FIFO instead of real keyboards.
+        path = sys.argv[sys.argv.index("--device") + 1]
+        fds[os.open(path, os.O_RDONLY)] = path
     if not fds:
         print("no readable keyboard devices; check /etc/udev/rules.d/72-input-uaccess.rules", file=sys.stderr)
         return 1
@@ -136,7 +148,7 @@ def main() -> int:
                 continue
             for offset in range(0, len(data) - EVENT.size + 1, EVENT.size):
                 _, _, kind, code, value = EVENT.unpack_from(data, offset)
-                if kind != EV_KEY or value != 1 or code in SILENT or code >= KEY_LIMIT:
+                if kind != EV_KEY or value != 1 or code not in TEXT_KEYS:
                     continue
                 now = time.monotonic()
                 if now - last < MIN_GAP:

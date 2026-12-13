@@ -90,7 +90,8 @@ scoped: the daemon (`scripts/keysoundd.py`) checks for a running `wofi` process
 on each key and stays silent everywhere else — terminal, browser, games. The
 0.2 s clip is a CC0 recording ("Bubble Pop UI" by el_boss, Freesound 669918,
 via StoryCut's public-domain pop pack), stored at `sounds/type-pop.wav`.
-Modifiers, locks and auto-repeat are skipped so fast typing stays light.
+Modifiers, locks, auto-repeat, arrows and F-keys are skipped so fast typing
+stays light.
 
 Input devices are readable through a udev uaccess rule
 (`/etc/udev/rules.d/72-input-uaccess.rules`: `SUBSYSTEM=="input",
