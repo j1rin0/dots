@@ -84,6 +84,21 @@ half-empty; today is a filled chip. Pressing `SUPER + S` again (or `Esc`)
 closes it — the toggle wrapper keeps a PID file in `$XDG_RUNTIME_DIR`. Style:
 `~/.config/wofi/calendar.conf` / `calendar.css`.
 
+## Typing sound
+Every key press inside a wofi menu plays a short, soft pop. It is deliberately
+scoped: the daemon (`scripts/keysoundd.py`) checks for a running `wofi` process
+on each key and stays silent everywhere else — terminal, browser, games. The
+0.2 s clip is a CC0 recording ("Bubble Pop UI" by el_boss, Freesound 669918,
+via StoryCut's public-domain pop pack), stored at `sounds/type-pop.wav`.
+Modifiers, locks and auto-repeat are skipped so fast typing stays light.
+
+Input devices are readable through a udev uaccess rule
+(`/etc/udev/rules.d/72-input-uaccess.rules`: `SUBSYSTEM=="input",
+KERNEL=="event*", TAG+="uaccess"`), which grants only the active seat user
+access. The listener runs as a systemd user unit:
+`systemctl --user enable --now keysound.service` (unit in
+`~/.config/systemd/user/keysound.service`).
+
 ## Performance
 Tuned for the 6.7 GB / Ryzen 5 3500U laptop:
 
@@ -131,6 +146,8 @@ headers, live RAM/disk/Wi-Fi/battery bars and a palette strip. Config:
 - `scripts/wallpaper-picker.sh` — `SUPER + W` gallery
 - `scripts/calendar-toggle.sh` — `SUPER + S` toggle wrapper
 - `scripts/calendar-year.py` — year calendar renderer
+- `scripts/keysoundd.py` — typing pop, active only while wofi is open
+- `sounds/type-pop.wav` — CC0 pop clip used by the daemon
 - `scripts/wofi-toggle.sh` — generic wofi toggle used by `SUPER + D`
 - `scripts/sysinfo.sh` — click-through bar detail panels
 - `scripts/guide.sh` — `SUPER + H` cheat sheet

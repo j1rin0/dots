@@ -1,0 +1,13 @@
+[Unit]
+Description=Typing pop sound while wofi menus are open
+After=pipewire.service pipewire-pulse.service
+
+[Service]
+Type=simple
+ExecStart=%h/.config/hypr/scripts/keysoundd.py
+Restart=on-failure
+RestartSec=3
+Nice=10
+
+[Install]
+WantedBy=default.target

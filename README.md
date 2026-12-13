@@ -26,6 +26,9 @@ Neon Dusk Hyprland dotfiles for a low-spec laptop
 - **Fastfetch** — torii-gate logo rendered through the kitty graphics protocol,
   section headers, live RAM/disk/Wi-Fi/battery bars.
 - **Mako** — notification style.
+- **Typing pop** — a short CC0 bubble pop on every key press, but only while a
+  wofi menu is open (launcher, calendar, gallery, info panels). Implemented as a
+  small systemd user service; silent everywhere else.
 
 ## Keybinds at a glance
 
@@ -52,6 +55,12 @@ Back up first, then copy:
 ```sh
 cp -r config/hypr config/waybar config/wofi config/kitty \
       config/fastfetch config/mako ~/.config/
+cp config/systemd/user/keysound.service ~/.config/systemd/user/
+sudo install -Dm644 config/udev/72-input-uaccess.rules \
+      /etc/udev/rules.d/72-input-uaccess.rules
+sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=input
+systemctl --user daemon-reload
+systemctl --user enable --now keysound.service    # typing pop in wofi menus
 cp bashrc ~/.bashrc      # merge manually if you already have one
 ```
 
