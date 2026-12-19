@@ -95,35 +95,40 @@ Neon Dusk Hyprland dotfiles for a low-spec laptop
 
 ## Install
 
-Back up first, then copy:
+One command — the installer downloads the latest `main` tarball, backs up
+anything it replaces to `~/.config/neon-dusk-backup-<timestamp>`, installs the
+configs and bundled fonts, enables the two user services, and adds the
+keyboard udev rule (asks for `sudo` once):
 
 ```sh
-cp -r config/hypr config/waybar config/wofi config/kitty \
-      config/fastfetch config/mako ~/.config/
-mkdir -p ~/.local/share/fonts
-cp -r config/fonts/ChakraPetch ~/.local/share/fonts/
-fc-cache -f
-cp config/systemd/user/keysound.service config/systemd/user/sysstat.service \
-      ~/.config/systemd/user/
-sudo install -Dm644 config/udev/72-input-uaccess.rules \
-      /etc/udev/rules.d/72-input-uaccess.rules
-sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=input
-systemctl --user daemon-reload
-systemctl --user enable --now keysound.service    # typing pop in wofi menus
-systemctl --user enable --now sysstat.service     # CPU/RAM history for bar charts
-cp bashrc ~/.bashrc      # merge manually if you already have one
+curl -fsSL https://raw.githubusercontent.com/j1rin0/dots/main/install.sh | bash
 ```
 
-Log out and back in, or reload Hyprland. The wallpaper gallery is included and
-works out of the box with `SUPER + W` (hyprpaper must be running). `SUPER + H`
-opens the customize menu; if you do not want Christmas mode, extra bar widgets
-or desktop widgets, leave it alone — everything optional is off by default and
-the bar is exactly the flat strip described above. Chakra Petch is bundled, so
-no font download is needed; if it is skipped, the UI falls back to
-JetBrainsMono Nerd Font.
-The lock screen's falling snow needs `python-cairo`; the typing pop needs
-`python-evdev` and the udev rule above. The Cairo panels, desktop widgets and
-welcome card need `python-gobject`, `python-cairo` and `gtk-layer-shell`.
+It merges into `~/.config/` without deleting your existing `hypr/state`,
+`hypr/wallpapers` or chosen wallpaper, and replays saved bar/Christmas state
+after updating. Prefer to inspect or clone it first?
+
+```sh
+git clone --depth=1 https://github.com/j1rin0/dots.git /tmp/dots
+less /tmp/dots/install.sh
+/tmp/dots/install.sh
+```
+
+Skip the root-owned udev rule with `--no-udev` (then the typing pop stays
+silent), or leave `~/.bashrc` untouched with `--no-bashrc`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/j1rin0/dots/main/install.sh |
+    bash -s -- --no-udev
+```
+
+Log out and back in, or reload Hyprland (`SUPER + R`), then `SUPER + H` opens the
+customize menu. Everything optional — Christmas mode, extra bar modules and
+desktop widgets — is off by default, so the bar is the flat strip described
+above. Chakra Petch is bundled; if skipped, the UI falls back to JetBrainsMono
+Nerd Font. Runtime extras: `python-cairo` (snow lock), `python-evdev` + the
+udev rule (typing pop), and `python-gobject`, `python-cairo`,
+`gtk-layer-shell` (Cairo panels, desktop widgets and welcome card).
 
 ## Notes
 

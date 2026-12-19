@@ -6,6 +6,23 @@ validate with `Hyprland --verify-config`.
 > The whole setup is **entirely vibecoded** — written with an AI, tested on the
 > actual laptop.
 
+## Install
+On a fresh machine, one command installs the configs, bundled fonts, shell
+snippet, user services and (with one `sudo` prompt) the keyboard `uaccess`
+udev rule:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/j1rin0/dots/main/install.sh | bash
+```
+
+The installer backs up anything it replaces to
+`~/.config/neon-dusk-backup-<timestamp>`, merges into `~/.config/` without
+deleting `hypr/state`, wallpapers or your chosen wallpaper, keeps `~/.bashrc`
+by sourcing a snippet, and replays saved bar/Christmas state after updating.
+Pass `--no-udev` to skip the root-owned udev rule (typing pop stays silent) or
+`--no-bashrc` to leave `~/.bashrc` untouched. From a clone, run
+`./install.sh`.
+
 ## Session
 Log out of KDE, then pick **Hyprland** in the `ly` display manager (press `F2`
 to cycle sessions), and log in.
