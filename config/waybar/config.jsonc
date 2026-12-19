@@ -6,11 +6,9 @@
     "margin-top": 0,
     "margin-left": 0,
     "margin-right": 0,
-
     "modules-left": ["hyprland/workspaces", "hyprland/window"],
     "modules-center": ["clock"],
     "modules-right": ["pulseaudio", "network", "battery", "cpu", "memory", "custom/power"],
-
     "hyprland/workspaces": {
         "format": "{id}",
         "on-click": "activate",
@@ -19,20 +17,18 @@
             "eDP-1": 5
         }
     },
-
     "hyprland/window": {
         "format": "{title}",
         "max-length": 55,
         "separate-outputs": true,
         "tooltip": false,
         "rewrite": {
-            "(.*) — Mozilla Firefox": "󰈹  $1",
-            "(.*) - Visual Studio Code": "󰨞  $1",
-            "(.*) — kitty": "󰆍  $1",
-            "(.*) — OpenCode": "󰚩  $1"
+            "(.*) \u2014 Mozilla Firefox": "\udb80\ude39  $1",
+            "(.*) - Visual Studio Code": "\udb82\ude1e  $1",
+            "(.*) \u2014 kitty": "\udb80\udd8d  $1",
+            "(.*) \u2014 OpenCode": "\udb81\udea9  $1"
         }
     },
-
     "clock": {
         "format": "{:%H:%M}",
         "format-alt": "{:%a %d %b}",
@@ -51,12 +47,15 @@
             }
         }
     },
-
     "pulseaudio": {
         "format": "<span color='#ffe08a'>{icon}</span>  {volume}%",
-        "format-muted": "󰖁  mute",
+        "format-muted": "\udb81\udd81  mute",
         "format-icons": {
-            "default": ["󰕿", "󰖀", "󰕾"]
+            "default": [
+                "\udb81\udd7f",
+                "\udb81\udd80",
+                "\udb81\udd7e"
+            ]
         },
         "tooltip-format": "{desc}",
         "scroll-step": 2,
@@ -66,19 +65,17 @@
         "on-scroll-up": "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 2%+",
         "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
     },
-
     "network": {
         "interval": 30,
-        "format-wifi": "<span color='#6ee7d8'>󰖩</span>  {signalStrength}%",
-        "format-ethernet": "<span color='#6ee7d8'>󰈀</span>  {ifname}",
-        "format-disconnected": "<span color='#8e7aa6'>󰤮</span>  off",
+        "format-wifi": "<span color='#6ee7d8'>\udb81\udda9</span>  {signalStrength}%",
+        "format-ethernet": "<span color='#6ee7d8'>\udb80\ude00</span>  {ifname}",
+        "format-disconnected": "<span color='#8e7aa6'>\udb82\udd2e</span>  off",
         "tooltip-format-wifi": "{essid}\n{ipaddr}\n{signalStrength}%",
         "tooltip-format-ethernet": "{ifname}\n{ipaddr}",
         "tooltip-format-disconnected": "Disconnected",
         "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh network",
         "on-click-right": "nm-connection-editor"
     },
-
     "battery": {
         "interval": 30,
         "states": {
@@ -86,34 +83,96 @@
             "critical": 15
         },
         "format": "<span color='#ffa657'>{icon}</span>  {capacity}%",
-        "format-charging": "󰂄  {capacity}%",
-        "format-plugged": "󰂄  {capacity}%",
-        "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-        "tooltip-format": "{timeTo}  ·  {capacity}%",
+        "format-charging": "\udb80\udc84  {capacity}%",
+        "format-plugged": "\udb80\udc84  {capacity}%",
+        "format-icons": [
+            "\udb80\udc7a",
+            "\udb80\udc7b",
+            "\udb80\udc7c",
+            "\udb80\udc7d",
+            "\udb80\udc7e",
+            "\udb80\udc7f",
+            "\udb80\udc80",
+            "\udb80\udc81",
+            "\udb80\udc82",
+            "\udb80\udc79"
+        ],
+        "tooltip-format": "{timeTo}  \u00b7  {capacity}%",
         "tooltip-format-charging": "{timeTo} until full",
         "tooltip-format-full": "Fully charged",
         "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh battery",
         "on-click-right": "~/.config/hypr/scripts/powermenu.sh"
     },
-
     "cpu": {
         "interval": 3,
-        "format": "<span color='#ff5c9e'>󰻠</span>  {usage}%",
-        "tooltip-format": "CPU  {usage}%  ·  {avg_frequency} GHz",
+        "format": "<span color='#ff5c9e'>\udb83\udee0</span>  {usage}%",
+        "tooltip-format": "CPU  {usage}%  \u00b7  {avg_frequency} GHz",
         "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh cpu",
         "on-click-right": "kitty -e btop"
     },
-
     "memory": {
         "interval": 5,
-        "format": "<span color='#c77dff'>󰍛</span>  {percentage}%",
+        "format": "<span color='#c77dff'>\udb80\udf5b</span>  {percentage}%",
         "tooltip-format": "RAM  {used} / {total} GiB",
         "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh memory",
         "on-click-right": "kitty -e btop"
     },
-
+    "custom/cpugraph": {
+        "exec": "$HOME/.config/hypr/scripts/bar-stats.sh cpu",
+        "interval": 3,
+        "tooltip": false,
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh cpu",
+        "on-click-right": "kitty -e btop"
+    },
+    "custom/ramgraph": {
+        "exec": "$HOME/.config/hypr/scripts/bar-stats.sh ram",
+        "interval": 3,
+        "tooltip": false,
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh memory",
+        "on-click-right": "kitty -e btop"
+    },
+    "custom/netspeed": {
+        "exec": "$HOME/.config/hypr/scripts/bar-net.sh",
+        "interval": 2,
+        "tooltip": false,
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh network",
+        "on-click-right": "nm-connection-editor"
+    },
+    "custom/disk": {
+        "exec": "$HOME/.config/hypr/scripts/bar-disk.sh",
+        "interval": 30,
+        "tooltip": false,
+        "on-click": "$HOME/.config/hypr/scripts/sysinfo.sh system"
+    },
+    "custom/language": {
+        "exec": "$HOME/.config/hypr/scripts/bar-lang.sh",
+        "interval": 5,
+        "tooltip": false,
+        "format": "{}"
+    },
+    "bluetooth": {
+        "format": "\udb80\udcaf  {status}",
+        "format-disabled": "\udb80\udcb2  off",
+        "format-connected": "\udb80\udcb1  {num_connections}",
+        "tooltip-format": "{controller_alias}",
+        "on-click": "blueman-manager"
+    },
+    "tray": {
+        "icon-size": 15,
+        "spacing": 8
+    },
+    "custom/xmas-left": {
+        "exec": "$HOME/.config/hypr/scripts/xmas-bar.sh left",
+        "interval": 60,
+        "tooltip": false
+    },
+    "custom/xmas-right": {
+        "exec": "$HOME/.config/hypr/scripts/xmas-bar.sh right",
+        "interval": 60,
+        "tooltip": false
+    },
     "custom/power": {
-        "format": "⏻",
+        "format": "\u23fb",
         "tooltip": false,
         "on-click": "~/.config/hypr/scripts/powermenu.sh"
     }

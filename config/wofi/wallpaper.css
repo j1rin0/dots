@@ -3,8 +3,9 @@ window {
     border: 1px solid rgba(255, 92, 158, 0.32);
     border-radius: 20px;
     background: linear-gradient(160deg, rgba(30, 22, 41, 0.98), rgba(23, 17, 31, 0.98));
-    font-family: "JetBrainsMono Nerd Font";
-    font-size: 14px;
+    font-family: "Chakra Petch", "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 14.5px;
+    font-weight: 600;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
 }
 
@@ -49,7 +50,7 @@ window {
 #text {
     margin: 0 10px;
     color: #f7edff;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 #text:selected {

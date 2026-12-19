@@ -3,8 +3,9 @@ window {
     border: 1px solid rgba(255, 92, 158, 0.30);
     border-radius: 20px;
     background: linear-gradient(160deg, rgba(30, 22, 41, 0.98), rgba(23, 17, 31, 0.98));
-    font-family: "JetBrainsMono Nerd Font";
-    font-size: 13px;
+    font-family: "Chakra Petch", "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
 }
 

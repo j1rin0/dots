@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Play a soft pop for each key press, but only while a wofi menu is open.
+"""Play a soft pop for each key press, but only while a menu is open.
 
-The sound (`sounds/type-pop.wav`) is a CC0 "Bubble Pop UI" clip by el_boss,
-downloaded from StoryCut's public-domain pop pack (source Freesound 669918).
+Menus are the wofi launcher and the neonpanel menus (customize, widgets,
+settings). The sound (`sounds/type-pop.wav`) is a CC0 "Bubble Pop UI" clip by
+el_boss, downloaded from StoryCut's public-domain pop pack (source Freesound
+669918).
 
 Listens on the local keyboard event devices. `/dev/input/event*` is readable by
 the seat user through the udev uaccess rule in
@@ -35,7 +37,7 @@ TEXT_KEYS = (
 
 
 def wofi_open() -> bool:
-    """True while any wofi menu is on screen."""
+    """True while a wofi or neonpanel menu is on screen."""
     try:
         entries = os.scandir("/proc")
     except OSError:
@@ -47,6 +49,12 @@ def wofi_open() -> bool:
             try:
                 with open(f"/proc/{entry.name}/comm", "r", encoding="utf-8") as handle:
                     if handle.read().strip() == "wofi":
+                        return True
+            except OSError:
+                pass
+            try:
+                with open(f"/proc/{entry.name}/cmdline", "rb") as handle:
+                    if b"neonpanel.py" in handle.read():
                         return True
             except OSError:
                 continue

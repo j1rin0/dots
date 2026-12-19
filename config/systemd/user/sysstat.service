@@ -1,0 +1,12 @@
+[Unit]
+Description=CPU/RAM history sampler for the waybar panels
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/sysstatd.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

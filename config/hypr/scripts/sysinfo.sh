@@ -8,6 +8,13 @@ export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"
 
 state="$XDG_RUNTIME_DIR/hypr-sysinfo.pid"
+history="$XDG_RUNTIME_DIR/hypr-sysstat"
+
+# The sampler normally runs as a user service; start it if it is not up yet so
+# the first opened panel already begins filling the two-minute graph.
+if [[ ! -s $history ]] || (( $(date +%s) - $(stat -c %Y "$history" 2>/dev/null || echo 0) > 8 )); then
+    systemctl --user start sysstat.service >/dev/null 2>&1 || true
+fi
 
 # Clicking any module while the panel is open closes it.
 if [[ -f $state ]]; then
@@ -68,6 +75,7 @@ uptime_human() {
 host="$(uname -n)"
 stamp="$(date '+%a %d %b %Y  %H:%M')"
 lines=()
+chart=""
 
 case "$module" in
     cpu)     title="CPU";       icon="󰻠" ;;
@@ -79,47 +87,30 @@ case "$module" in
     *)       title="SYSTEM";    icon="󰒋" ;;
 esac
 
-lines+=("$(b "$ACCENT" "$icon  ${title} DETAILS")   $(d "$host · $stamp")")
-lines+=("$(sep)")
-
 case "$module" in
 cpu)
     model="$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)"
-    threads="$(nproc)"
-    cores="$(lscpu -p=Core,Socket 2>/dev/null | grep -v '^#' | sort -u | wc -l)"
     s1="$(mktemp)"; s2="$(mktemp)"
-    awk '/^cpu[0-9]* /{ t=$2+$3+$4+$5+$6+$7+$8+$9; printf "%s %d %d\n", $1, t, $5+$6 }' /proc/stat >"$s1"
+    awk '/^cpu /{ t=$2+$3+$4+$5+$6+$7+$8+$9; printf "%d %d\n", t, $5+$6 }' /proc/stat >"$s1"
     sleep 0.18
-    awk '/^cpu[0-9]* /{ t=$2+$3+$4+$5+$6+$7+$8+$9; printf "%s %d %d\n", $1, t, $5+$6 }' /proc/stat >"$s2"
-    usage="$(awk 'NR==FNR{t[$1]=$2; i[$1]=$3; next} $1=="cpu"{dt=$2-t[$1]; di=$3-i[$1]; if(dt>0) printf "%d", 100*(dt-di)/dt}' "$s1" "$s2")"
-    percpu="$(awk 'NR==FNR{t[$1]=$2; i[$1]=$3; next} $1!="cpu"{dt=$2-t[$1]; di=$3-i[$1]; if(dt>0) printf "C%s %d%%  ", substr($1,4), 100*(dt-di)/dt}' "$s1" "$s2")"
+    awk '/^cpu /{ t=$2+$3+$4+$5+$6+$7+$8+$9; printf "%d %d\n", t, $5+$6 }' /proc/stat >"$s2"
+    usage="$(awk 'NR==FNR{t=$1; i=$2; next} {dt=$1-t; di=$2-i; if(dt>0) printf "%d", 100*(dt-di)/dt}' "$s1" "$s2")"
     rm -f "$s1" "$s2"
-    freq="$(awk '/cpu MHz/{s+=$NF; n++} END{ if(n) printf "%.2f GHz", s/n/1000 }' /proc/cpuinfo)"
     temp=""
     for h in /sys/class/hwmon/hwmon*/; do
         if [[ "$(cat "$h/name" 2>/dev/null)" == k10temp ]]; then
             temp="$(( $(cat "$h/temp1_input" 2>/dev/null || echo 0) / 1000 ))°C"
         fi
     done
-    gpu_busy=""; gpu_temp=""
-    for f in /sys/class/drm/card*/device/gpu_busy_percent; do
-        [[ -r $f ]] && gpu_busy="$(cat "$f" 2>/dev/null)"
-    done
-    for h in /sys/class/hwmon/hwmon*/; do
-        if [[ "$(cat "$h/name" 2>/dev/null)" == amdgpu ]]; then
-            gpu_temp="$(( $(cat "$h/temp1_input" 2>/dev/null || echo 0) / 1000 ))°C"
-        fi
-    done
     load="$(awk '{printf "%s  %s  %s", $1, $2, $3}' /proc/loadavg)"
 
     lines+=("$(b "$CYAN" "Processor")   $model")
     lines+=("")
-    lines+=("$(d "Cores")      ${cores}c / ${threads}t        $(d "Frequency")   ${freq:-n/a}")
-    lines+=("$(d "Load")       $load        $(d "Temp")        ${temp:-n/a}")
-    [[ -n $gpu_busy ]] && lines+=("$(d "GPU")        $(c "$TEXT" "Radeon Vega 8")   $(bar "$gpu_busy" 10)  ${gpu_busy}%   $(d "Temp")  ${gpu_temp:-n/a}")
-    lines+=("")
     lines+=("$(d "Usage")      $(bar "$usage" 22)  ${usage}%")
-    [[ -n ${percpu:-} ]] && lines+=("$(d "Per core")   ${percpu%  }")
+    lines+=("$(d "Temp")       ${temp:-n/a}        $(d "Load")   $load")
+    lines+=("")
+    lines+=("__CHART__")
+    chart=cpu
     lines+=("")
     lines+=("$(d "Top processes (CPU)")")
     while IFS= read -r row; do
@@ -134,11 +125,11 @@ memory)
     (( stotal > 0 )) && swap_pct=$(( sused * 100 / stotal ))
 
     lines+=("$(d "RAM")        $(bar "$pct" 22)  ${pct}%   $(c "$TEXT" "$(human "$used") / $(human "$total")")")
-    lines+=("$(d "Available")  $(c "$TEXT" "$(human "$avail")")        $(d "Cached")   $(c "$TEXT" "$(human "$cache")")")
-    lines+=("$(d "Shared")     $(c "$TEXT" "$(human "$shared")")        $(d "Free")     $(c "$TEXT" "$(human "$free")")")
-    lines+=("$(d "Swap")       $(bar "$swap_pct" 22)  ${swap_pct}%   $(c "$TEXT" "$(human "$sused") / $(human "$stotal")")")
-    read -r disk_total disk_used disk_avail disk_pct < <(df -B1 / | awk 'NR==2{gsub(/%/,"",$5); print $2, $3, $4, $5}')
-    lines+=("$(d "Disk")       $(bar "$disk_pct" 22)  ${disk_pct}%   $(c "$TEXT" "$(human "$disk_used") / $(human "$disk_total")")")
+    lines+=("")
+    lines+=("__CHART__")
+    chart=ram
+    lines+=("")
+    lines+=("$(d "Available")  $(c "$TEXT" "$(human "$avail")")        $(d "Swap")   $(bar "$swap_pct" 16)  ${swap_pct}%")
     lines+=("")
     lines+=("$(d "Top processes (memory)")")
     while IFS= read -r row; do
@@ -279,19 +270,35 @@ clock)
     ;;
 esac
 
-lines+=("")
-lines+=("$(sep)")
-lines+=("$(d "Click anywhere or press Esc to close")")
-
 if [[ -n ${SYSINFO_TEST:-} ]]; then
     printf '%s\n' "${lines[@]}"
     exit 0
 fi
 
+panel="$HOME/.config/hypr/scripts/neonpanel.py"
+chart="${chart:-}"
+
+if [[ -x $panel ]]; then
+    if [[ -n $chart ]]; then
+        printf '%s\n' "${lines[@]}" |
+            "$panel" --info --title "$title" --icon "$icon" \
+                     --subtitle "$host · last 2 minutes" --chart "$chart" &
+    else
+        printf '%s\n' "${lines[@]}" |
+            "$panel" --info --title "$title" --icon "$icon" \
+                     --subtitle "$host · $(date '+%H:%M')" &
+    fi
+    pid=$!
+    echo "$pid" >"$state"
+    wait "$pid" 2>/dev/null || true
+    rm -f "$state"
+    exit 0
+fi
+
+# Fallback for a broken GTK install: the old wofi text panel.
 height=$(( ${#lines[@]} * 24 + 50 ))
 (( height < 260 )) && height=260
 (( height > 820 )) && height=820
-
 printf '%s\n' "${lines[@]}" |
     wofi --conf "$HOME/.config/wofi/info.conf" \
          --style "$HOME/.config/wofi/info.css" \

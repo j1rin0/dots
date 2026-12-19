@@ -1,5 +1,5 @@
 -- ============================================================
---  Hyprland — Tokyo Night rice (Lua config, Hyprland 0.57+)
+--  Hyprland — Neon Dusk rice (Lua config, Hyprland 0.57+)
 --  Reload: hyprctl reload      Validate: Hyprland --verify-config
 -- ============================================================
 
@@ -9,6 +9,30 @@
 local terminal    = "kitty"
 local fileManager = "thunar"
 local menu        = "$HOME/.config/hypr/scripts/wofi-toggle.sh launcher wofi --show drun"
+
+------------------
+----  STATE  ----
+------------------
+-- Opt-in switches written by the SUPER + H customize menu. Missing files use
+-- the defaults, so a fresh clone behaves like the plain Neon Dusk setup.
+local home = os.getenv("HOME")
+local function state_on(name, default)
+    local handle = io.open(home .. "/.config/hypr/state/" .. name, "r")
+    if not handle then return default end
+    local value = handle:read("*l")
+    handle:close()
+    if value == nil then return default end
+    return value == "on"
+end
+
+local xmas          = state_on("xmas", false)
+local animations_on = state_on("animations", true)
+local border_colors = {
+    "rgba(ff5c9eff)", "rgba(ffa657ff)", "rgba(c77dffff)",
+}
+if xmas then
+    border_colors = { "rgba(ff6b81ff)", "rgba(f7edffff)", "rgba(7ee787ff)" }
+end
 
 ------------------
 ---- MONITORS ----
@@ -48,6 +72,13 @@ hl.on("hyprland.start", function()
     -- hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")
     hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    -- History sampler for the CPU/RAM panels; the unit is also enabled in
+    -- systemd, this just makes sure the graph is warm on the first click.
+    hl.exec_cmd("systemctl --user start sysstat.service")
+    -- Animated "what changed" card, once per version.
+    hl.exec_cmd("sh -c 'sleep 2.5; $HOME/.config/hypr/scripts/welcome.sh --auto'")
+    -- Desktop widgets (opt-in from SUPER + H -> Modules): clock, calendar, system.
+    hl.exec_cmd("$HOME/.config/hypr/scripts/desktop-widgets.sh reload")
 end)
 
 ------------------------
@@ -59,7 +90,7 @@ hl.config({
         gaps_out    = 10,
         border_size = 2,
         col = {
-            active_border   = { colors = { "rgba(ff5c9eff)", "rgba(ffa657ff)", "rgba(c77dffff)" }, angle = 45 },
+            active_border   = { colors = border_colors, angle = 45 },
             inactive_border = "rgba(3a2a4daa)",
         },
         resize_on_border = true,
@@ -101,11 +132,15 @@ hl.config({
         new_render_scheduling = true,
     },
 
-    animations = { enabled = true },
+    animations = { enabled = animations_on },
 
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo   = true,
+        -- Keep the live scene under the lock surface so the snow layer shows
+        -- through hyprlock's transparent background.
+        session_lock_xray       = true,
+        session_lock_blur       = false,
     },
 })
 
@@ -220,7 +255,7 @@ hl.bind(mainMod .. " + S",      hl.dsp.exec_cmd(scripts .. "/calendar-toggle.sh"
 hl.bind(mainMod .. " + N",      hl.dsp.exec_cmd(scripts .. "/sysinfo.sh network"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(scripts .. "/focustime.sh"))
 hl.bind(mainMod .. " + V",      hl.dsp.exec_cmd(scripts .. "/sysinfo.sh audio"))
-hl.bind(mainMod .. " + H",      hl.dsp.exec_cmd(scripts .. "/guide.sh"))
+hl.bind(mainMod .. " + H",      hl.dsp.exec_cmd(scripts .. "/customize.sh"))
 
 -- Media
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
@@ -243,9 +278,9 @@ hl.bind("SHIFT + Print",         hl.dsp.exec_cmd(scripts .. "/screenshot.sh area
 hl.bind("SUPER + Print",         hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"))
 hl.bind("SUPER + SHIFT + Print", hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"))
 
--- Lock
-hl.bind("XF86PowerOff",   hl.dsp.exec_cmd("hyprlock"), { locked = true })
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"), { repeating = true, locked = true })
+-- Lock (lock.sh draws the snow layer behind hyprlock)
+hl.bind("XF86PowerOff",   hl.dsp.exec_cmd(scripts .. "/lock.sh"), { locked = true })
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(scripts .. "/lock.sh"), { repeating = true, locked = true })
 
 -- Workspaces 1-10 (script dismisses open panels first, then switches)
 for i = 1, 10 do
@@ -303,6 +338,19 @@ hl.window_rule({
     name  = "thunar-opacity",
     match = { class = "^(thunar)$" },
     opacity = "0.96 0.90",
+})
+
+-- The snow layer behind hyprlock: borderless fullscreen, no compositor effects.
+hl.window_rule({
+    name  = "snowlock",
+    match = { class = "snowlock" },
+    float = true,
+    border_size = 0,
+    rounding = 0,
+    no_shadow = true,
+    no_blur = true,
+    no_anim = true,
+    opacity = "1 1",
 })
 
 -- Blur the bars / launchers / notifications. Wofi and mako also get the
