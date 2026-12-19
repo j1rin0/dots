@@ -13,10 +13,13 @@ import os
 import sys
 
 BLOCKS = " ▁▂▃▄▅▆▇█"
-MUTED = "#8e7aa6"
-MINT = "#6ee7d8"
-YELLOW = "#ffe08a"
-RED = "#ff6b81"
+
+from neonpalette import hex_of
+
+MUTED = hex_of("muted")
+MINT = hex_of("mint")
+YELLOW = hex_of("yellow")
+RED = hex_of("rose")
 
 
 def history_path():

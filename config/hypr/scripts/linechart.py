@@ -11,10 +11,12 @@ import argparse
 import os
 import sys
 
-MUTED = "#8e7aa6"
-TEXT = "#f7edff"
-UP = "#7ee787"
-DOWN = "#ff6b81"
+from neonpalette import hex_of
+
+MUTED = hex_of("muted")
+TEXT = hex_of("text")
+UP = hex_of("lime")
+DOWN = hex_of("rose")
 
 # Braille dot bit for each (x, y) inside a 2x4 cell, y=0 is the top row.
 DOTS = {

@@ -34,11 +34,15 @@ HOME = os.path.expanduser("~")
 HYPRPAPER_CONF = os.path.join(HOME, ".config/hypr/hyprpaper.conf")
 FALLBACK_WALL = os.path.join(HOME, ".config/hypr/wallpapers/01-neon-street.jpg")
 
-# Neon Dusk snow: mostly lilac-white, some rose and orchid.
+from neonpalette import rgb3
+
+BASE = rgb3("base")
+
+# Neon Dusk snow: mostly tinted white, some accent pink and orchid.
 FLAKE_COLORS = (
-    ((0.97, 0.93, 1.00), 68),
-    ((1.00, 0.62, 0.83), 20),
-    ((0.78, 0.49, 1.00), 12),
+    (rgb3("text"), 68),
+    (rgb3("pink_hi"), 20),
+    (rgb3("orchid"), 12),
 )
 
 
@@ -212,7 +216,7 @@ class SnowLock(Gtk.Window):
         except Exception:
             surface = cairo.ImageSurface(cairo.FORMAT_RGB24, width, height)
             context = cairo.Context(surface)
-            context.set_source_rgb(0.05, 0.035, 0.08)
+            context.set_source_rgb(*tuple(c * 0.62 for c in BASE))
             context.paint()
             return surface
 
@@ -238,9 +242,9 @@ class SnowLock(Gtk.Window):
 
         # Bake the darkening gradient in once instead of every frame.
         gradient = cairo.LinearGradient(0, 0, 0, height)
-        gradient.add_color_stop_rgba(0.0, 0.055, 0.04, 0.085, 0.62)
-        gradient.add_color_stop_rgba(0.55, 0.06, 0.045, 0.09, 0.48)
-        gradient.add_color_stop_rgba(1.0, 0.03, 0.02, 0.05, 0.72)
+        gradient.add_color_stop_rgba(0.0, *tuple(c * 0.66 for c in BASE), 0.62)
+        gradient.add_color_stop_rgba(0.55, *tuple(c * 0.72 for c in BASE), 0.48)
+        gradient.add_color_stop_rgba(1.0, *tuple(c * 0.55 for c in BASE), 0.72)
         context.set_source(gradient)
         context.paint()
         return surface

@@ -4,9 +4,12 @@ set -uo pipefail
 
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
+MUTED="#8e7aa6"; MINT="#6ee7d8"; ORCHID="#c77dff"
+[[ -r "$HOME/.config/hypr/state/palette.env" ]] && . "$HOME/.config/hypr/state/palette.env"
+
 iface="$(ip -o -4 route show default 2>/dev/null | awk '{print $5; exit}')"
 if [[ -z ${iface:-} ]]; then
-    printf '󰖪  <span foreground="#8e7aa6">off</span>'
+    printf '󰖪  <span foreground="%s">off</span>' "$MUTED"
     exit 0
 fi
 
@@ -32,7 +35,7 @@ rate() { # bytes, nanoseconds -> compact "1.2M"
 }
 
 if (( prev_ns == 0 )); then
-    printf '󰛴  <span foreground="#8e7aa6">…</span>'
+    printf '󰛴  <span foreground="%s">…</span>' "$MUTED"
     exit 0
 fi
 
@@ -43,5 +46,5 @@ dtx=$(( tx - prev_tx ))
 (( drx < 0 )) && drx=0
 (( dtx < 0 )) && dtx=0
 
-printf '↓ <span foreground="#6ee7d8">%s</span>  ↑ <span foreground="#c77dff">%s</span>' \
-    "$(rate "$drx" "$elapsed")" "$(rate "$dtx" "$elapsed")"
+printf '↓ <span foreground="%s">%s</span>  ↑ <span foreground="%s">%s</span>' \
+    "$MINT" "$(rate "$drx" "$elapsed")" "$ORCHID" "$(rate "$dtx" "$elapsed")"

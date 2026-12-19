@@ -6,6 +6,11 @@ DIR="$HOME/.config/hypr/wallpapers"
 CONF="$HOME/.config/hypr/hyprpaper.conf"
 THUMB_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/hypr-wallpapers"
 
+# Palette derived from the active wallpaper (theme.py writes palette.env).
+PINK="#ff5c9e"; ORCHID="#c77dff"; BASE="#17111f"; BASE_TOP="#22192e"
+TEXT="#f7edff"; MUTED="#8e7aa6"
+[[ -r "$HOME/.config/hypr/state/palette.env" ]] && . "$HOME/.config/hypr/state/palette.env"
+
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 if [[ -z ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
     HYPRLAND_INSTANCE_SIGNATURE="$(ls -1 "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -1 || true)"
@@ -74,15 +79,19 @@ thumb_for() {
 tile() {
     local name=$1 title=$2 subtitle=$3
     local path="$THUMB_DIR/$name.jpg"
-    [[ -f $path ]] && { printf '%s\n' "$path"; return; }
+    # Random/Close tiles follow the palette, so refresh them on every open.
+    if [[ $name != random && $name != close && -f $path ]]; then
+        printf '%s\n' "$path"
+        return
+    fi
     [[ -z $MAGICK || -z $THUMB_DIR ]] && return
     local font
     font="$(fc-match -f '%{file}' 'NotoSans-Bold' 2>/dev/null | head -1)"
-    local colors='#ff5c9e-#c77dff'
-    [[ $name == close ]] && colors='#2a1f38-#17111f'
+    local colors="$PINK-$ORCHID"
+    [[ $name == close ]] && colors="$BASE_TOP-$BASE"
     "$MAGICK" -size 440x248 "gradient:$colors" -gravity center \
-        -font "$font" -pointsize 38 -fill "${4:-#17111f}" -annotate +0-12 "$title" \
-        -pointsize 16 -fill "${5:-#17111f}" -annotate +0+34 "$subtitle" \
+        -font "$font" -pointsize 38 -fill "${4:-$BASE}" -annotate +0-12 "$title" \
+        -pointsize 16 -fill "${5:-$BASE}" -annotate +0+34 "$subtitle" \
         -depth 8 -strip "$path" 2>/dev/null || return
     printf '%s\n' "$path"
 }
@@ -104,7 +113,7 @@ for f in "${files[@]}"; do
     entries+=("img:${thumb}:text:${display}")
 done
 
-random_tile="$(tile random 'RANDOM' 'surprise me' '#17111f' '#17111f' || true)"
+random_tile="$(tile random 'RANDOM' 'surprise me' "$BASE" "$BASE" || true)"
 if [[ -n $random_tile ]]; then
     entries+=("img:${random_tile}:text:Random")
 else
@@ -113,7 +122,7 @@ fi
 labels+=("Random")
 sources+=("__random__")
 
-close_tile="$(tile close 'CLOSE' 'esc' '#f7edff' '#8e7aa6' || true)"
+close_tile="$(tile close 'CLOSE' 'esc' "$TEXT" "$MUTED" || true)"
 if [[ -n $close_tile ]]; then
     entries+=("img:${close_tile}:text:Close")
 else
@@ -163,6 +172,9 @@ monitor="$(hyprctl monitors -j 2>/dev/null | jq -r 'first(.[] | select(.focused)
 if hyprctl hyprpaper wallpaper "$monitor,$pick" >/dev/null 2>&1; then
     sleep 0.15
 fi
+
+# Re-derive the Neon Dusk palette from the chosen wallpaper and reload the UI.
+"$HOME/.config/hypr/scripts/theme.py" "$pick" --quiet >/dev/null 2>&1 || true
 
 thumb="$(thumb_for "$pick")"
 if [[ "$(hyprctl hyprpaper listactive 2>/dev/null | sed -n 's/^[^:]*: //p' | head -1)" == "$pick" ]]; then

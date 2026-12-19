@@ -3,6 +3,10 @@
 Neon Dusk Hyprland dotfiles for a low-spec laptop
 (Ryzen 5 3500U · Radeon Vega 8 · 6.7 GB RAM).
 
+The whole rice — bar, panels, launcher, lock screen, notifications, terminal
+and fetch — recolours itself from the active wallpaper around the Neon Dusk
+palette, always staying blue-free.
+
 > **Entirely vibecoded.**
 
 ## What's inside
@@ -21,13 +25,15 @@ Neon Dusk Hyprland dotfiles for a low-spec laptop
   card run on cached surfaces with a 16 ms tick, per-character spring typing in
   the search box and a 60 fps-feel title/changelog reveal.
 - **Lock screen** — `SUPER + L` locks with hyprlock over a blurred wallpaper
-  with drifting snow (a separate transparent `snowlock.py` layer, since hyprlock
-  cannot animate backgrounds). Snow can be switched to a static lock wallpaper
-  from the customize menu.
+  with palette-tinted snow (a separate transparent `snowlock.py` layer, since
+  hyprlock cannot animate backgrounds). Lock colours follow the active theme;
+  snow can be switched to a static lock wallpaper from the customize menu.
 - **Wallpapers** — sixteen 1920×1080 Wallhaven walls (neon streets, night
-  skylines, space, artwork) selected for the Neon Dusk palette.
-- **Waybar** — one flat 38 px Neon Dusk strip (no floating chips). Every
-  module opens a live detail panel: CPU, memory, network, battery, audio, clock.
+  skylines, space, artwork). Picking one updates hyprpaper **and** re-derives
+  the whole UI palette from the image (see Notes).
+- **Waybar** — one flat 38 px strip tinted from the wallpaper palette (no
+  floating chips). Every module opens a live detail panel: CPU, memory,
+  network, battery, audio, clock.
   The CPU and memory panels include a continuous stock-market-style 2-minute
   line chart (trend arrow, now/avg/peak/low, axis) fed by a tiny 3-second
   sampler daemon.
@@ -47,12 +53,13 @@ Neon Dusk Hyprland dotfiles for a low-spec laptop
   battery/disk plus user, distro, kernel, uptime and clock), **Modules** (pick
   optional bar widgets — CPU/RAM history graphs, network speed, disk, keyboard
   layout, Bluetooth, tray — plus the opt-in **desktop widgets** — clock,
-  calendar and system monitor — all off by default), **Theme** (Neon Dusk
-  palette swatches, click to copy) and **About** (version, changelog replay,
-  GitHub). The search box animates each typed letter with a spring rise, scale
-  and fade under a pink cursor; the panel reopens on the same tab after a
-  toggle. State lives in `~/.config/hypr/state/`; with no state files the plain
-  stock look is used.
+  calendar and system monitor — all off by default), **Theme** (the live
+  wallpaper-derived palette with its source wallpaper and ten role swatches,
+  click to copy, plus **Auto theme from wallpaper** to resample) and **About**
+  (version, changelog replay, GitHub). The search box animates each typed
+  letter with a spring rise, scale and fade under a pink cursor; the panel
+  reopens on the same tab after a toggle. State lives in
+  `~/.config/hypr/state/`; with no state files the stock Neon Dusk look is used.
 - **Welcome screen** — the first login after an update plays the v2.1 animated
   “what changed” card: a cached nebula backdrop, a letter-staggered gradient
   title and changelog rows that slide in one at a time. It prewarms its
@@ -66,10 +73,12 @@ Neon Dusk Hyprland dotfiles for a low-spec laptop
 - **Wofi** — Chakra Petch styling for the app launcher, clipboard, now-playing,
   focus timer, year calendar and wallpaper gallery (with a Cairo panel fallback
   for info). The calendar is a dense 4×3 year sheet with a progress header.
-- **Kitty** — Neon Dusk terminal.
+- **Kitty** — terminal palette recoloured from the wallpaper (open windows
+  reload on `SIGUSR1`).
 - **Fastfetch** — torii-gate logo rendered through the kitty graphics protocol,
-  section headers, live RAM/disk/Wi-Fi/battery bars.
-- **Mako** — notification style.
+  section headers, live RAM/disk/Wi-Fi/battery bars; text colours and the
+  torii artwork are re-rendered from the wallpaper palette.
+- **Mako** — notification style with wallpaper-tinted background and border.
 - **Typing pop** — a short CC0 bubble pop on every key press, but only while a
   wofi menu or a Cairo panel is open (launcher, calendar, gallery, bar details,
   customize guide). Implemented as a small systemd user service; silent
@@ -105,8 +114,9 @@ curl -fsSL https://raw.githubusercontent.com/j1rin0/dots/main/install.sh | bash
 ```
 
 It merges into `~/.config/` without deleting your existing `hypr/state`,
-`hypr/wallpapers` or chosen wallpaper, and replays saved bar/Christmas state
-after updating. Prefer to inspect or clone it first?
+`hypr/wallpapers` or chosen wallpaper, replays saved bar/Christmas state and
+re-derives the wallpaper palette after updating. Prefer to inspect or clone it
+first?
 
 ```sh
 git clone --depth=1 https://github.com/j1rin0/dots.git /tmp/dots
@@ -133,8 +143,23 @@ udev rule (typing pop), and `python-gobject`, `python-cairo`,
 ## Notes
 
 - Written for Hyprland 0.57.x (Lua config), Waybar 0.16, wofi 1.5, kitty 0.51.
-- Palette is Neon Dusk: dark plum `#17111f`, hot pink `#ff5c9e`, orchid
-  `#c77dff`, peach `#ffa657`, mint `#6ee7d8` — deliberately no blue accent.
+- The palette is derived from the active wallpaper by
+  `config/hypr/scripts/theme.py`: it samples the image with ImageMagick, picks
+  hue families from its saturated pixels and maps them onto Neon Dusk roles —
+  plum base, pink accent, orchid secondary, warm peach/yellow, mint/lime cool
+  accents and lilac text. Blue and cyan-blue hues are folded into mint or
+  orchid, so the UI stays deliberately **blue-free**. Stock fallbacks (used
+  before the first sample): dark plum `#17111f`, hot pink `#ff5c9e`, orchid
+  `#c77dff`, peach `#ffa657`, mint `#6ee7d8`.
+- Theme state lives in `~/.config/hypr/state/palette.json` and `palette.env`.
+  Switching wallpapers in the gallery (`SUPER + W`) re-derives it
+  automatically; theme.py recolours in place waybar's CSS, module formats and
+  opacity file, the wofi stylesheets, `hyprlock.conf`, `hyprland.lua`
+  borders/shadow, `kitty.conf`, the mako config and fastfetch config + torii
+  logo, then reloads waybar, Hyprland, kitty, mako and desktop widgets. Run it
+  by hand with `~/.config/hypr/scripts/theme.py` (`--print` dumps the palette
+  as JSON, `--dry-run` previews, `--no-reload` only writes files, and an
+  optional wallpaper path applies that image without changing hyprpaper).
 - Hyprland 0.57 parses `hyprctl dispatch` as Lua; scripts send descriptors such
   as `hl.dsp.focus({ workspace = 3 })`.
 - The network bar module reads iwd (`iwctl`); swap to `nmcli` if you use

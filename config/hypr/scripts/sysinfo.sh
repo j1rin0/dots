@@ -32,14 +32,14 @@ if [[ -f $state ]]; then
     rm -f "$state"
 fi
 
-ACCENT="#ff5c9e"
-CYAN="#6ee7d8"
-PURPLE="#c77dff"
-GREEN="#7ee787"
-YELLOW="#ffe08a"
-RED="#ff6b81"
-MUTED="#8e7aa6"
-TEXT="#f7edff"
+PINK="#ff5c9e"; MINT="#6ee7d8"; ORCHID="#c77dff"; LIME="#7ee787"
+YELLOW="#ffe08a"; ROSE="#ff6b81"; MUTED="#8e7aa6"; TEXT="#f7edff"; LINE="#4d3866"
+[[ -r "$HOME/.config/hypr/state/palette.env" ]] && . "$HOME/.config/hypr/state/palette.env"
+ACCENT="$PINK"
+CYAN="$MINT"
+PURPLE="$ORCHID"
+GREEN="$LIME"
+RED="$ROSE"
 
 esc() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 c()   { printf '<span foreground="%s">%s</span>' "$1" "$(esc "$2")"; }
@@ -61,7 +61,7 @@ bar() {
     (( pct < 100 && filled >= width )) && filled=$(( width - 1 ))
     for ((i = 0; i < filled; i++)); do f+="█"; done
     for ((i = filled; i < width; i++)); do e+="░"; done
-    printf '%s%s' "$(c "$color" "$f")" "$(c "#4d3866" "$e")"
+    printf '%s%s' "$(c "$color" "$f")" "$(c "$LINE" "$e")"
 }
 
 human() {

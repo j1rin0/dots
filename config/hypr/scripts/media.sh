@@ -16,7 +16,10 @@ if [[ -f $state ]]; then
     rm -f "$state"
 fi
 
-A="#ff5c9e"; C="#6ee7d8"; P="#c77dff"; M="#8e7aa6"; T="#f7edff"; G="#7ee787"; Y="#ffa657"
+PINK="#ff5c9e"; MINT="#6ee7d8"; ORCHID="#c77dff"; MUTED="#8e7aa6"
+TEXT="#f7edff"; LIME="#7ee787"; PEACH="#ffa657"
+[[ -r "$HOME/.config/hypr/state/palette.env" ]] && . "$HOME/.config/hypr/state/palette.env"
+A="$PINK"; C="$MINT"; P="$ORCHID"; M="$MUTED"; T="$TEXT"; G="$LIME"; Y="$PEACH"
 row() { printf '<span foreground="%s" weight="bold">%-18s</span><span foreground="%s">%s</span>\n' "$G" "$1" "$T" "$2"; }
 sep() { printf '<span foreground="%s">────────────────────────────────────────────────────────────</span>\n' "$M"; }
 

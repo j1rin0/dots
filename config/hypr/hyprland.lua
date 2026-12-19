@@ -79,6 +79,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("sh -c 'sleep 2.5; $HOME/.config/hypr/scripts/welcome.sh --auto'")
     -- Desktop widgets (opt-in from SUPER + H -> Modules): clock, calendar, system.
     hl.exec_cmd("$HOME/.config/hypr/scripts/desktop-widgets.sh reload")
+    -- Keep the wallpaper-derived palette in sync even if the wallpaper was
+    -- changed outside the SUPER + W gallery (only reloads clients on change).
+    hl.exec_cmd("$HOME/.config/hypr/scripts/theme.py --quiet")
 end)
 
 ------------------------

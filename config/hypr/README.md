@@ -18,7 +18,8 @@ curl -fsSL https://raw.githubusercontent.com/j1rin0/dots/main/install.sh | bash
 The installer backs up anything it replaces to
 `~/.config/neon-dusk-backup-<timestamp>`, merges into `~/.config/` without
 deleting `hypr/state`, wallpapers or your chosen wallpaper, keeps `~/.bashrc`
-by sourcing a snippet, and replays saved bar/Christmas state after updating.
+by sourcing a snippet, replays saved bar/Christmas state and re-derives the
+wallpaper palette after updating.
 Pass `--no-udev` to skip the root-owned udev rule (typing pop stays silent) or
 `--no-bashrc` to leave `~/.bashrc` untouched. From a clone, run
 `./install.sh`.
@@ -106,8 +107,10 @@ bounces; the point is fast, sharp motion on the Vega 8.
 `wallpapers/`. The set is a curated mix of Wallhaven photography and artwork
 (neon streets, night skylines, space, illustration), chosen to sit around the
 Neon Dusk palette. Each tile uses a cached 16:9 thumbnail
-(`~/.cache/hypr-wallpapers/`), plus **Random** and **Close** tiles. The choice is
-applied live through hyprpaper and saved to `hyprpaper.conf` for the next login.
+(`~/.cache/hypr-wallpapers/`); the **Random** and **Close** tiles follow the
+active palette. The choice is applied live through hyprpaper, saved to
+`hyprpaper.conf` for the next login, and immediately re-derives the whole UI
+palette (see **Theme** below).
 
 The original eight generated gradients are archived in
 `wallpapers/.generated-archive/` and can be regenerated with
@@ -143,15 +146,18 @@ access. The listener runs as a systemd user unit:
 hyprlock 0.9.8 cannot animate or decode video backgrounds, so the snow is a
 separate layer: `misc:session_lock_xray` keeps the compositor scene alive,
 hyprlock renders a mostly transparent background, and `scripts/snowlock.py`
-paints the blurred wallpaper plus ~160 pink/lilac/orchid flakes on a
-transparent fullscreen window underneath. `scripts/lock.sh` starts the snow
-layer, waits for it to map, then runs hyprlock and kills the snow when the lock
-exits; it also refuses to stack a second locker. The wallpaper is baked once
-into a static layer and only the snow layer is redrawn, so the lock idles at
-20 fps (~20% of one core) with no GPU effects. Change `FPS` in `snowlock.py`
-for smoother or lighter snow. hyprlock shows the time, a `date`-driven date
-line, and the user; `hypridle.conf` points its `lock_cmd` at the same script
-(hypridle itself is currently not autostarted). Needs `python-cairo`.
+paints the blurred wallpaper plus ~160 palette-tinted flakes (text, pink
+highlight and orchid roles) on a transparent fullscreen window underneath.
+`hyprlock.conf` itself is recoloured with the rest of the UI, so the clock,
+date, input ring and greeting follow the wallpaper. `scripts/lock.sh` starts
+the snow layer, waits for it to map, then runs hyprlock and kills the snow when
+the lock exits; it also refuses to stack a second locker. The wallpaper is
+baked once into a static layer and only the snow layer is redrawn, so the lock
+idles at 20 fps (~20% of one core) with no GPU effects. Change `FPS` in
+`snowlock.py` for smoother or lighter snow. hyprlock shows the time, a
+`date`-driven date line, and the user; `hypridle.conf` points its `lock_cmd` at
+the same script (hypridle itself is currently not autostarted). Needs
+`python-cairo`.
 
 The **Lock-screen snow** switch in the customize menu (`state/snow`) keeps the
 blurred wallpaper layer but runs `snowlock.py --static` (no flakes, no frame
@@ -185,15 +191,18 @@ panels.
   monitor cards for the desktop itself. Every switch is inline and the core
   bar stays exactly as it is when the lists are empty. “Reset bar widgets” and
   “Reset desktop widgets” turn them all off.
-- **Theme** — the Neon Dusk palette with swatches; clicking a row copies its
-  hex value.
+- **Theme** — the live palette derived from the current wallpaper: a title
+  with its source image, ten role swatches (base, surface, accent, secondary,
+  warm, cool, success, warning, text, muted) that copy their hex value on
+  click, and **Auto theme from wallpaper** to resample the active wallpaper.
 - **About** — version, replay of the animated changelog, the GitHub link and a
   short description of the rice.
 
 Everything it changes is stored as small text files under `~/.config/hypr/state/`
-and defaults to the plain Neon Dusk look when those files do not exist. Bar
-changes are applied by `scripts/bar-apply.py`, which rewrites the waybar layout,
-regenerates `waybar/extra.css` and sends `SIGUSR2` to waybar. No restart needed.
+and defaults to the stock Neon Dusk look (and stock palette fallbacks) when
+those files do not exist. Bar changes are applied by `scripts/bar-apply.py`,
+which rewrites the waybar layout, regenerates `waybar/extra.css` from the
+active palette and sends `SIGUSR2` to waybar. No restart needed.
 
 ## Welcome screen
 The first login after an update opens an animated “what changed” card
@@ -215,10 +224,11 @@ core layout:
   Generated CSS lives in `waybar/xmas.css` (from `santa-hat.png` /
   `candy-stripe.png` in `waybar/assets/`).
 - Hyprland: active window borders switch to red / white / green on reload.
-- Wofi: red/green menu borders and a red→green selected row; injected into each
-  wofi stylesheet by `scripts/render-xmas.sh` (wofi resolves `@import` against
-  the working directory, so the rules are appended between `xmas:begin/end`
-  markers instead).
+- Wofi: rose/lime menu borders and a rose→lime selected row (the palette's
+  warning/success accents); injected into each wofi stylesheet by
+  `scripts/render-xmas.sh` (wofi resolves `@import` against the working
+  directory, so the rules are appended between `xmas:begin/end` markers
+  instead).
 - Hyprlock: the greeting label above the time.
 
 Turning it off restores every rule and the normal Neon Dusk border gradient.
@@ -242,9 +252,11 @@ Tuned for the 6.7 GB / Ryzen 5 3500U laptop:
   second, date or two-second system sample changes.
 
 ## Bar
-The bar is a single flat Neon Dusk strip. Clicking a module opens a live
-detail panel (`scripts/sysinfo.sh`) that drops in from the top-right corner,
-just under the bar, with the same motion used by every other shortcut panel:
+The bar is a single flat strip tinted from the active wall palette (waybar's
+stylesheet, opacity file, module icon colours, detail panels and optional
+widgets all read the same palette). Clicking a module opens a live detail
+panel (`scripts/sysinfo.sh`) that drops in from the top-right corner, just
+under the bar, with the same motion used by every other shortcut panel:
 
 - **CPU** — usage, temperature, load, top processes, and a continuous
   stock-style 2-minute line chart (trend ▲/▼, now, average, peak and low)
@@ -270,9 +282,10 @@ panel follows the system timezone (this machine is on `Europe/Athens`).
 Workspace digits sit inside small ribbon-wrapped presents
 (`waybar/assets/gift-*.png`, regenerated by `scripts/render-gifts.py`):
 bright pink for the active workspace, softer plum for occupied ones, an empty
-box for unused workspaces, and red/green wrapping in Christmas mode. Each
-present carries a dark number plate where waybar's digit sits, so workspace
-numbers stay readable at a glance.
+box for unused workspaces, and red/green wrapping in Christmas mode (the fixed
+festive gift assets stay red/green; layout accents follow the wallpaper
+palette). Each present carries a dark number plate where waybar's digit sits,
+so workspace numbers stay readable at a glance.
 
 Optional bar widgets are off by default and live in the **Modules** tab of the
 customize guide (`SUPER + H`).
@@ -296,8 +309,10 @@ sample 2 s), so idle cost is one wake-up per second.
 New terminal windows opened inside Hyprland print the custom Neon Dusk
 fastfetch banner automatically (interactive bash, once per terminal). It uses
 a crisp kitty-protocol **torii gate under a moon ring** (no ASCII art), section
-headers, live RAM/disk/Wi-Fi/battery bars and a palette strip. Config:
-`~/.config/fastfetch/config.jsonc`, artwork:
+headers, live RAM/disk/Wi-Fi/battery bars and a palette strip. Its text colours
+and gradient artwork follow the wallpaper palette: `scripts/theme.py`
+recolours `config.jsonc` and `art/torii.svg`, then re-renders `torii.png`.
+Config: `~/.config/fastfetch/config.jsonc`, artwork:
 `~/.config/fastfetch/art/torii.png` (vector source: `torii.svg`).
 
 ## Files
@@ -309,7 +324,11 @@ headers, live RAM/disk/Wi-Fi/battery bars and a palette strip. Config:
 - `scripts/snowlock.py` — falling-snow layer drawn behind hyprlock
 - `wallpapers/` — 16-wallpaper gallery used by `SUPER + W`
 - `scripts/workspace.sh` — workspace switch that dismisses open panels
-- `scripts/wallpaper-picker.sh` — `SUPER + W` gallery
+- `scripts/wallpaper-picker.sh` — `SUPER + W` gallery (re-themes on pick)
+- `scripts/theme.py` — samples the active wallpaper, writes the palette and
+  recolours the UI files in place
+- `scripts/neonpalette.py` — shared palette loader for Python tools, with
+  stock Neon Dusk fallbacks
 - `scripts/calendar-toggle.sh` — `SUPER + S` toggle wrapper
 - `scripts/calendar-year.py` — year calendar renderer
 - `scripts/keysoundd.py` — typing pop, active only while a menu/panel is open
@@ -348,10 +367,59 @@ headers, live RAM/disk/Wi-Fi/battery bars and a palette strip. Config:
 - `../waybar/`, `../wofi/`, `../kitty/`, `../mako/` — bar / launcher / terminal / notifications
 
 ## Theme
-Neon Dusk: dark plum base `#17111f`, hot pink `#ff5c9e`, orchid `#c77dff`,
-peach `#ffa657`, mint `#6ee7d8`, lime `#7ee787`, rose `#ff6b81`,
-lilac text `#f7edff`. No blue accent: borders, bar, launcher, calendar,
-notifications, terminal and fastfetch all share the pink/purple/orange family.
+The palette is wallpaper-reactive. `scripts/theme.py` samples the active
+hyprpaper wallpaper with ImageMagick (96×54 RGB thumbnail), weights saturated
+pixels by saturation and lightness, groups hues into pink, warm, lime, mint
+and orchid families and maps them onto the Neon Dusk role set:
+
+- **base / base_top / base_soft / shadow / deep** — plum backgrounds whose
+  hue follows the wallpaper's dominant warmth or violet (clamped 268–314°).
+- **pink / hot / pink_hi / rose** — primary accent; taken directly from pink
+  or warm wallpapers, or pulled from an orchid/blue-dominant wall into magenta.
+- **orchid** — secondary accent; raw blue/violet hues are folded toward
+  violet (282–316°), never left cyan-blue.
+- **peach / yellow / mint / lime** — warm and cool highlights; mint is clamped
+  to 160–184°, lime to 88–150° so nothing drifts into blue.
+- **text / white / lavender / soft / muted_hi / muted_mid / muted / muted_lo /
+  dim / dim2 / line** — lilac-tinted neutrals derived from the base hue.
+
+The generator validates every result and refuses any saturated role in the
+190–270° blue band. Roles are written to `~/.config/hypr/state/palette.json`
+(runtime Python access through `scripts/neonpalette.py`) and
+`~/.config/hypr/state/palette.env` (shell scripts and widgets). Then these
+files are recoloured in place from the previous palette (or the stock literals
+on the first run):
+
+- `waybar/style.css`, `waybar/extra.css`, `waybar/xmas.css`,
+  `waybar/config.jsonc` (module icon colours)
+- `wofi/style.css`, `calendar.css`, `info.css`, `wallpaper.css`
+- `hypr/hyprlock.conf`, `hypr/hyprland.lua` (border gradients, inactive border,
+  shadow)
+- `kitty/kitty.conf`, `mako/config`, `fastfetch/config.jsonc`,
+  `fastfetch/art/torii.svg` (+ re-rendered `torii.png`)
+
+Clients are reloaded only when their files changed: waybar gets `SIGUSR2`,
+Hyprland `hyprctl reload`, kitty `SIGUSR1`, mako `makoctl reload`, and live
+desktop widgets restart. `theme.py` runs at Hyprland autostart, after every
+wallpaper pick in `SUPER + W`, and from Customize → Theme → Auto theme from
+wallpaper. It is cheap on the 3500U (one thumbnail decode) and idempotent.
+
+Stock fallbacks (used before the first sample or if state/palette.json is
+missing) are the original Neon Dusk values: plum `#17111f`, surface `#22192e`,
+hot pink `#ff5c9e`, orchid `#c77dff`, peach `#ffa657`, mint `#6ee7d8`, lime
+`#7ee787`, rose `#ff6b81`, lilac text `#f7edff`, muted `#8e7aa6`.
+
+```sh
+~/.config/hypr/scripts/theme.py                   # re-derive from active wallpaper
+~/.config/hypr/scripts/theme.py path/to/wall.jpg  # sample a specific image
+~/.config/hypr/scripts/theme.py --print           # dump palette JSON, no writes
+~/.config/hypr/scripts/theme.py --dry-run         # print summary, no writes
+~/.config/hypr/scripts/theme.py --no-reload       # write files, skip reloads
+```
+
+No blue accent: borders, bar, launcher, calendar, lock screen, notifications,
+terminal and fastfetch all share the wallpaper-derived pink/orchid/orange/mint
+family.
 
 ## Credit
 Keybind layout and overall restraint inspired by

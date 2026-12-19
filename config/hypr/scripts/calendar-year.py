@@ -7,18 +7,21 @@ import re
 now = datetime.date.today()
 cal = calendar.Calendar(firstweekday=0)  # Monday first
 
-PINK = "#ff5c9e"
-MAGENTA = "#ff79c6"
-PURPLE = "#c77dff"
-ORANGE = "#ffa657"
-YELLOW = "#ffe08a"
-GREEN = "#7ee787"
-MINT = "#6ee7d8"
-RED = "#ff6b81"
-TEXT = "#f7edff"
-SUB = "#cbb8e0"
-MUTED = "#8e7aa6"
-DIM = "#3a2a4d"
+from neonpalette import hex_of
+
+PINK = hex_of("pink")
+MAGENTA = hex_of("hot")
+PURPLE = hex_of("orchid")
+ORANGE = hex_of("peach")
+YELLOW = hex_of("yellow")
+GREEN = hex_of("lime")
+MINT = hex_of("mint")
+RED = hex_of("rose")
+TEXT = hex_of("text")
+SUB = hex_of("muted_hi")
+MUTED = hex_of("muted")
+DIM = hex_of("dim2")
+BASE = hex_of("base")
 
 MONTH_COLORS = [PINK, PURPLE, ORANGE, GREEN, MAGENTA, YELLOW]
 WEEK_COLORS = [PINK, MAGENTA, ORANGE, YELLOW, MINT, PURPLE]
@@ -50,7 +53,7 @@ def month_block(year: int, month: int):
             weekday = calendar.weekday(year, month, day)
             if day == now.day and month == now.month and year == now.year:
                 cells.append(
-                    f'<span foreground="#17111f" background="{PINK}" '
+                    f'<span foreground="{BASE}" background="{PINK}" '
                     f'weight="bold">{day:2d}</span>'
                 )
             elif weekday == 5:

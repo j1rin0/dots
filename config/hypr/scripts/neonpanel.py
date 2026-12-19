@@ -40,17 +40,34 @@ except (ValueError, ImportError):
     GtkLayerShell = None
 
 # ---------------------------------------------------------------- palette ---
-BASE_TOP = (0.133, 0.098, 0.180)      # #22192e
-BASE_BOTTOM = (0.090, 0.067, 0.122)   # #17111f
-PINK = (1.000, 0.361, 0.620)          # #ff5c9e
-ORCHID = (0.780, 0.490, 1.000)        # #c77dff
-PEACH = (1.000, 0.651, 0.341)         # #ffa657
-MINT = (0.431, 0.906, 0.847)          # #6ee7d8
-LIME = (0.494, 0.906, 0.529)          # #7ee787
-ROSE = (1.000, 0.420, 0.506)          # #ff6b81
-TEXT = (0.969, 0.929, 1.000)          # #f7edff
-MUTED = (0.557, 0.478, 0.651)         # #8e7aa6
-DIM = (0.353, 0.282, 0.435)           # #5a486f
+# Loaded from state/palette.json (derived from the active wallpaper by
+# theme.py); falls back to stock Neon Dusk when no theme has been applied yet.
+from neonpalette import hex_of, rgb3
+
+BASE_TOP = rgb3("base_top")
+BASE_BOTTOM = rgb3("base")
+PINK = rgb3("pink")
+ORCHID = rgb3("orchid")
+PEACH = rgb3("peach")
+MINT = rgb3("mint")
+LIME = rgb3("lime")
+ROSE = rgb3("rose")
+TEXT = rgb3("text")
+MUTED = rgb3("muted")
+DIM = rgb3("dim")
+TEXT_HEX = hex_of("text")
+BASE_HEX = hex_of("base")
+MUTED_HEX = hex_of("muted")
+MUTED_HI_HEX = hex_of("muted_hi")
+MUTED_MID_HEX = hex_of("muted_mid")
+MUTED_MID2_HEX = hex_of("muted_mid2")
+MUTED_LO_HEX = hex_of("muted_lo")
+MUTED_LO2_HEX = hex_of("muted_lo2")
+MUTED_LO3_HEX = hex_of("muted_lo3")
+DIM_HEX = hex_of("dim")
+ICON_HEX = hex_of("soft")
+SOFT_HEX = hex_of("soft")
+PINK_HI_HEX = hex_of("pink_hi")
 
 UI_FONT = "Chakra Petch"
 ICON_FONT = "JetBrainsMono Nerd Font"
@@ -284,7 +301,7 @@ class Panel(Gtk.Window):
             self.layout_cache[key] = layout
         return layout
 
-    def icon_layout(self, icon, size=14.0, color="#f7edff"):
+    def icon_layout(self, icon, size=14.0, color=TEXT_HEX):
         return self.make_layout(icon, size=size, family=ICON_FONT, color=color)
 
     def prepare_info(self):
@@ -861,19 +878,19 @@ class Panel(Gtk.Window):
         cr.set_source_rgba(*rgba(accent, 0.30))
         cr.stroke()
         if icon:
-            layout = self.icon_layout(icon, size=16.5, color="#f7edff")
+            layout = self.icon_layout(icon, size=16.5, color=TEXT_HEX)
             iw, ih = layout.get_pixel_size()
             cr.move_to(x + (chip - iw) / 2, y + (chip - ih) / 2)
             PangoCairo.show_layout(cr, layout)
         title_layout = self.make_layout(
-            f'<span foreground="#f7edff" weight="bold">{escape(title)}</span>',
+            f'<span foreground="{TEXT_HEX}" weight="bold">{escape(title)}</span>',
             size=20.5,
         )
         cr.move_to(x + chip + 13, y + 5)
         PangoCairo.show_layout(cr, title_layout)
         if subtitle:
             sub = self.make_layout(
-                f'<span foreground="#8e7aa6" weight="semibold">{escape(subtitle)}</span>',
+                f'<span foreground="{MUTED_HEX}" weight="semibold">{escape(subtitle)}</span>',
                 size=10.0,
             )
             sw, sh = sub.get_pixel_size()
@@ -897,7 +914,7 @@ class Panel(Gtk.Window):
         cx = x
         for key, label in hints:
             key_layout = self.make_layout(
-                key, size=9.0, family=MONO_FONT, weight="bold", color="#f7edff"
+                key, size=9.0, family=MONO_FONT, weight="bold", color=TEXT_HEX
             )
             kw, kh = key_layout.get_pixel_size()
             kw = max(kw + 12, 24)
@@ -912,7 +929,7 @@ class Panel(Gtk.Window):
             PangoCairo.show_layout(cr, key_layout)
             cx += kw + 6
             lab = self.make_layout(
-                f'<span foreground="#8e7aa6" weight="semibold">{escape(label)}</span>',
+                f'<span foreground="{MUTED_HEX}" weight="semibold">{escape(label)}</span>',
                 size=10.5,
             )
             lw, lh = lab.get_pixel_size()
@@ -921,7 +938,7 @@ class Panel(Gtk.Window):
             cx += lw + 18
         if right:
             rl = self.make_layout(
-                f'<span foreground="#5a486f" weight="semibold">{escape(right)}</span>',
+                f'<span foreground="{DIM_HEX}" weight="semibold">{escape(right)}</span>',
                 size=9.5,
             )
             rw, rh = rl.get_pixel_size()
@@ -1045,14 +1062,14 @@ class Panel(Gtk.Window):
         # header row
         cr.move_to(x + chart_pad, y + 11)
         head = self.make_layout(
-            f'<span foreground="#8e7aa6" size="small">{escape(label)}</span>',
+            f'<span foreground="{MUTED_HEX}" size="small">{escape(label)}</span>',
             size=10.0,
         )
         PangoCairo.show_layout(cr, head)
 
         if len(values) < 2:
             msg = self.make_layout(
-                '<span foreground="#8e7aa6">collecting the last two minutes…</span>',
+                f'<span foreground="{MUTED_HEX}">collecting the last two minutes…</span>',
                 size=11.0,
             )
             mw, mh = msg.get_pixel_size()
@@ -1093,7 +1110,7 @@ class Panel(Gtk.Window):
             cr.line_to(inner_x + inner_w, gy + 0.5)
             cr.stroke()
             gl = self.make_layout(
-                f'<span foreground="#5a486f">{round(value)}%</span>', size=9.0,
+                f'<span foreground="{DIM_HEX}">{round(value)}%</span>', size=9.0,
                 family=MONO_FONT, weight="bold",
             )
             gw, gh = gl.get_pixel_size()
@@ -1167,7 +1184,7 @@ class Panel(Gtk.Window):
             seconds = (len(values) - 1 - index) * 3
             tag = f"{values[index]}%  ·  {seconds}s ago" if seconds else f"{values[index]}%  ·  now"
             tl = self.make_layout(
-                f'<span foreground="#17111f" weight="bold">{escape(tag)}</span>',
+                f'<span foreground="{BASE_HEX}" weight="bold">{escape(tag)}</span>',
                 size=9.5, family=MONO_FONT,
             )
             tw, th = tl.get_pixel_size()
@@ -1180,9 +1197,9 @@ class Panel(Gtk.Window):
             PangoCairo.show_layout(cr, tl)
 
         # x labels
-        first = self.make_layout('<span foreground="#5a486f">2 min ago</span>',
+        first = self.make_layout(f'<span foreground="{DIM_HEX}">2 min ago</span>',
                                  size=9.0, family=MONO_FONT, weight="bold")
-        last = self.make_layout('<span foreground="#5a486f">now</span>',
+        last = self.make_layout(f'<span foreground="{DIM_HEX}">now</span>',
                                 size=9.0, family=MONO_FONT, weight="bold")
         fw, fh = first.get_pixel_size()
         lw, lh = last.get_pixel_size()
@@ -1307,7 +1324,7 @@ class Panel(Gtk.Window):
         cr.set_source_rgba(*rgba(PINK if self.query else TEXT,
                                  0.40 if self.query else 0.09))
         cr.stroke()
-        mag = self.icon_layout("󰍉", size=14.0, color="#8e7aa6")
+        mag = self.icon_layout("󰍉", size=14.0, color=MUTED_HEX)
         cr.move_to(x + 12, y + 6)
         PangoCairo.show_layout(cr, mag)
         cr.save()
@@ -1321,7 +1338,7 @@ class Panel(Gtk.Window):
                 stamp = self.query_times[index] if index < len(self.query_times) else 0.0
                 local = clamp01((now - stamp) / 0.19)
                 glyph = self.make_layout(
-                    escape(char), size=13.5, weight="bold", color="#f7edff"
+                    escape(char), size=13.5, weight="bold", color=TEXT_HEX
                 )
                 cw, _ch = glyph.get_pixel_size()
                 if local < 1.0:
@@ -1362,7 +1379,7 @@ class Panel(Gtk.Window):
         else:
             hint = self.make_layout(
                 "Search this tab…" if tabs else "Type to filter…",
-                size=12.0, weight="medium", color="#7d6a96",
+                size=12.0, weight="medium", color=MUTED_LO_HEX,
             )
             cr.move_to(x + 40, y + 7.5)
             PangoCairo.show_layout(cr, hint)
@@ -1405,7 +1422,7 @@ class Panel(Gtk.Window):
 
         if not visible:
             empty = self.make_layout(
-                "Nothing matches", size=13.0, weight="bold", color="#cbb8e0"
+                "Nothing matches", size=13.0, weight="bold", color=MUTED_HI_HEX
             )
             ew, eh = empty.get_pixel_size()
             cr.move_to(x + (width - ew) / 2,
@@ -1413,7 +1430,7 @@ class Panel(Gtk.Window):
             PangoCairo.show_layout(cr, empty)
             sub = self.make_layout(
                 "try a shorter word or switch tabs",
-                size=10.5, weight="medium", color="#6f5c86",
+                size=10.5, weight="medium", color=MUTED_LO2_HEX,
             )
             sw, _sh = sub.get_pixel_size()
             cr.move_to(x + (width - sw) / 2,
@@ -1461,7 +1478,7 @@ class Panel(Gtk.Window):
         for item, oy, oh in offsets:
             if item["id"] == "-":
                 label = self.make_layout(
-                    f'<span foreground="#a48cc2" weight="bold">'
+                    f'<span foreground="{MUTED_MID_HEX}" weight="bold">'
                     f'{escape(item["label"])}</span>',
                     size=9.2,
                 )
@@ -1486,14 +1503,14 @@ class Panel(Gtk.Window):
             cr.set_line_width(1)
             cr.set_source_rgba(*rgba(TEXT, 0.06))
             cr.stroke()
-            il = self.icon_layout(icon, size=15.0, color="#d8c5ee")
+            il = self.icon_layout(icon, size=15.0, color=ICON_HEX)
             iw, ih = il.get_pixel_size()
             cr.move_to(row_x + (32 - iw) / 2, y + 8 + (32 - ih) / 2)
             PangoCairo.show_layout(cr, il)
         label_x = row_x + (47 if icon else 8)
         avail = max(60.0, width - (label_x - x) - 112)
         label = self.make_layout(
-            f'<span foreground="#f7edff" weight="bold">{escape(item["label"])}</span>',
+            f'<span foreground="{TEXT_HEX}" weight="bold">{escape(item["label"])}</span>',
             size=12.8,
             width=avail,
             ellipsize=True,
@@ -1502,7 +1519,7 @@ class Panel(Gtk.Window):
         PangoCairo.show_layout(cr, label)
         if item["desc"]:
             desc = self.make_layout(
-                f'<span foreground="#9480ad" weight="medium">'
+                f'<span foreground="{MUTED_LO3_HEX}" weight="medium">'
                 f'{escape(item["desc"])}</span>',
                 size=9.8,
                 width=avail,
@@ -1564,12 +1581,12 @@ class Panel(Gtk.Window):
             if icon:
                 il = self.icon_layout(
                     icon, size=15.0,
-                    color="#ff7ab5" if active else "#d8c5ee" if hover else "#8e7aa6",
+                    color=PINK_HI_HEX if active else SOFT_HEX if hover else MUTED_HEX,
                 )
                 iw, ih = il.get_pixel_size()
                 cr.move_to(tx + 15, ty + (th - ih) / 2)
                 PangoCairo.show_layout(cr, il)
-            name_color = "#f7edff" if (active or hover) else "#a795bd"
+            name_color = TEXT_HEX if (active or hover) else MUTED_MID2_HEX
             name = self.make_layout(
                 f'<span foreground="{name_color}" weight="{"bold" if active else "600"}">'
                 f'{escape(tab["name"])}</span>',

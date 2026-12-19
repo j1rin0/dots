@@ -63,18 +63,11 @@ desktop_widgets=(
     "system|System monitor|󰻠|live CPU, memory and disk bars"
 )
 
-palette=(
-    "#17111f|Background|deep plum base"
-    "#22192e|Surface|card gradient top"
-    "#ff5c9e|Pink|primary accent"
-    "#c77dff|Orchid|secondary accent"
-    "#ffa657|Peach|warm highlight"
-    "#6ee7d8|Mint|cool highlight"
-    "#7ee787|Lime|success"
-    "#ff6b81|Rose|warning"
-    "#f7edff|Text|foreground"
-    "#8e7aa6|Muted|secondary text"
-)
+# Wallpaper palette fallbacks (theme.py writes state/palette.env).
+BASE="#17111f"; BASE_TOP="#22192e"; PINK="#ff5c9e"; ORCHID="#c77dff"
+PEACH="#ffa657"; MINT="#6ee7d8"; LIME="#7ee787"; ROSE="#ff6b81"
+TEXT="#f7edff"; MUTED="#8e7aa6"
+THEME_TITLE="Neon Dusk"; THEME_SOURCE=""
 
 toggle_module() {
     local id=$1
@@ -199,8 +192,23 @@ while true; do
     rows+=("$(row desktop-reset 'Reset desktop widgets' "$desktop_count on" '󰑓' 'turn every desktop widget off')")
 
     # --------------------------------------------------------------- theme ---
+    [[ -r "$dir/palette.env" ]] && . "$dir/palette.env"
     rows+=("$(row '#TAB' 'Theme' '' '󰏘' '')")
-    rows+=("$(row - 'NEON DUSK PALETTE · CLICK TO COPY' '' '' '')")
+    rows+=("$(row - "PALETTE · ${THEME_TITLE:-Neon Dusk}" '' '' '')")
+    rows+=("$(row theme-sync 'Auto theme from wallpaper' 'on' '󰸉' "follows ${THEME_SOURCE:-the current wallpaper} · click to resample")")
+    palette=(
+        "$BASE|Background|plum base tinted by the wallpaper"
+        "$BASE_TOP|Surface|card gradient top"
+        "$PINK|Accent|primary accent from the wallpaper"
+        "$ORCHID|Secondary|orchid highlight from the wallpaper"
+        "$PEACH|Warm|warm highlight"
+        "$MINT|Cool|cool highlight"
+        "$LIME|Success|success"
+        "$ROSE|Warning|warning"
+        "$TEXT|Text|foreground"
+        "$MUTED|Muted|secondary text"
+    )
+    rows+=("$(row - 'COLOURS · CLICK TO COPY' '' '' '')")
     for item in "${palette[@]}"; do
         IFS='|' read -r hex name desc <<<"$item"
         rows+=("$(row "palette-${hex#\#}" "$name" "$hex" '󰏘' "$desc")")
@@ -253,6 +261,10 @@ while true; do
             start_tab=2
             : >"$desktop_file"
             "$scripts/desktop-widgets.sh" reload >/dev/null 2>&1 || true
+            ;;
+        theme-sync)
+            start_tab=3
+            "$scripts/theme.py" --quiet >/dev/null 2>&1 || true
             ;;
         palette-*)
             start_tab=3

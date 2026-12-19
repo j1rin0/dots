@@ -36,17 +36,23 @@ except (ValueError, ImportError):
     GtkLayerShell = None
 
 # Neon Dusk palette
-BASE = (0.090, 0.067, 0.122)          # #17111f
-BASE_TOP = (0.133, 0.098, 0.180)      # #22192e
-PINK = (1.000, 0.361, 0.620)          # #ff5c9e
-ORCHID = (0.780, 0.490, 1.000)        # #c77dff
-PEACH = (1.000, 0.651, 0.341)         # #ffa657
-MINT = (0.431, 0.906, 0.847)          # #6ee7d8
-LIME = (0.494, 0.906, 0.529)          # #7ee787
-ROSE = (1.000, 0.420, 0.506)          # #ff6b81
-TEXT = (0.969, 0.929, 1.000)          # #f7edff
-MUTED = (0.557, 0.478, 0.651)         # #8e7aa6
-DIM = (0.353, 0.282, 0.435)           # #5a486f
+from neonpalette import hex_of, rgb3
+
+BASE = rgb3("base")
+BASE_TOP = rgb3("base_top")
+PINK = rgb3("pink")
+ORCHID = rgb3("orchid")
+PEACH = rgb3("peach")
+MINT = rgb3("mint")
+LIME = rgb3("lime")
+ROSE = rgb3("rose")
+TEXT = rgb3("text")
+MUTED = rgb3("muted")
+DIM = rgb3("dim")
+SOFT_HEX = hex_of("soft")
+LAVENDER_HEX = hex_of("lavender")
+MUTED_MID_HEX = hex_of("muted_mid")
+BASE_HEX = hex_of("base")
 
 UI_FONT = "Chakra Petch"
 ICON_FONT = "JetBrainsMono Nerd Font"
@@ -442,7 +448,7 @@ class DesktopWidgets(Gtk.Window):
         cached = self.title_cache.get(key)
         if cached is not None:
             return cached
-        layout = self.layout(escape(text), size, "bold", "#ffffff")
+        layout = self.layout(escape(text), size, "bold", SOFT_HEX)
         lw, lh = layout.get_pixel_size()
         surface = cairo.ImageSurface(
             cairo.FORMAT_ARGB32, max(1, lw + 12), max(1, lh + 12)
@@ -491,7 +497,7 @@ class DesktopWidgets(Gtk.Window):
         cr.fill()
 
         date_text = dt.strftime("%A, %d %B")
-        date = self.layout(escape(date_text), 12.2, "semibold", "#dcccf0")
+        date = self.layout(escape(date_text), 12.2, "semibold", SOFT_HEX)
         cr.move_to(20, 99)
         PangoCairo.show_layout(cr, date)
 
@@ -562,13 +568,13 @@ class DesktopWidgets(Gtk.Window):
                     cr.set_line_width(1.2)
                     cr.set_source_rgba(*rgba(TEXT, 0.55))
                     cr.stroke()
-                    color = "#17111f"
+                    color = BASE_HEX
                     weight = "bold"
                 elif is_weekend:
-                    color = "#a18bbd"
+                    color = MUTED_MID_HEX
                     weight = "semibold"
                 else:
-                    color = "#eee3fb"
+                    color = LAVENDER_HEX
                     weight = "semibold"
                 dl = self.layout(str(day), 11.6, weight, color)
                 dw, dh = dl.get_pixel_size()

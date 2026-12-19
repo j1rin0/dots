@@ -192,6 +192,10 @@ if command -v python3 >/dev/null 2>&1 && [[ -f "$CONFIG/hypr/scripts/bar-apply.p
     echo "==> Reapplying saved bar and theme state"
     python3 "$CONFIG/hypr/scripts/bar-apply.py" >/dev/null 2>&1 || true
 fi
+if [[ -x "$CONFIG/hypr/scripts/theme.py" ]]; then
+    echo "==> Syncing palette with the current wallpaper"
+    "$CONFIG/hypr/scripts/theme.py" --quiet >/dev/null 2>&1 || true
+fi
 if [[ -f "$CONFIG/hypr/scripts/render-xmas.sh" ]]; then
     bash "$CONFIG/hypr/scripts/render-xmas.sh" >/dev/null 2>&1 || true
 fi

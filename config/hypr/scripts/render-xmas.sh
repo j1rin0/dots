@@ -7,6 +7,10 @@ state="$HOME/.config/hypr/state/xmas"
 on=0
 [[ -r $state && "$(cat "$state")" == on ]] && on=1
 
+# Theme accents (theme.py); stock Christmas red/green when no palette yet.
+ROSE="#ff6b81"; LIME="#7ee787"; BASE="#17111f"
+[[ -r "$HOME/.config/hypr/state/palette.env" ]] && . "$HOME/.config/hypr/state/palette.env"
+
 waybar_css="$HOME/.config/waybar/xmas.css"
 hat="$HOME/.config/waybar/assets/santa-hat.png"
 candy="$HOME/.config/waybar/assets/candy-stripe.png"
@@ -41,7 +45,7 @@ window#waybar {
 
 #custom-xmas-left,
 #custom-xmas-right {
-    color: #ff6b81;
+    color: $ROSE;
 }
 
 /* Red-and-green presents for workspace numbers. */
@@ -80,23 +84,23 @@ for name in style.css info.css calendar.css wallpaper.css; do
         !skip { print }
     ' "$file" >"$file.tmp"
     if (( on )); then
-        cat >>"$file.tmp" <<'EOF'
+        cat >>"$file.tmp" <<EOF
 /* xmas:begin */
 window {
-    border-top: 3px solid #ff6b81;
-    border-bottom: 3px solid #7ee787;
+    border-top: 3px solid $ROSE;
+    border-bottom: 3px solid $LIME;
 }
 
 #input:focus {
-    border: 1px solid #7ee787;
+    border: 1px solid $LIME;
 }
 
 #entry:selected {
-    background: linear-gradient(135deg, #ff6b81, #7ee787);
+    background: linear-gradient(135deg, $ROSE, $LIME);
 }
 
 #text:selected {
-    color: #17111f;
+    color: $BASE;
 }
 /* xmas:end */
 EOF

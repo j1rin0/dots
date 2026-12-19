@@ -32,17 +32,20 @@ try:
 except (ValueError, ImportError):
     GtkLayerShell = None
 
-BASE = (0.090, 0.067, 0.122)          # #17111f
-BASE_TOP = (0.133, 0.098, 0.180)      # #22192e
-PINK = (1.000, 0.361, 0.620)          # #ff5c9e
-ORCHID = (0.780, 0.490, 1.000)        # #c77dff
-PEACH = (1.000, 0.651, 0.341)         # #ffa657
-MINT = (0.431, 0.906, 0.847)          # #6ee7d8
-LIME = (0.494, 0.906, 0.529)          # #7ee787
-ROSE = (1.000, 0.420, 0.506)          # #ff6b81
-TEXT = (0.969, 0.929, 1.000)          # #f7edff
-MUTED = (0.557, 0.478, 0.651)         # #8e7aa6
-DIM = (0.353, 0.282, 0.435)           # #5a486f
+from neonpalette import hex_of, rgb3
+
+BASE = rgb3("base")
+BASE_TOP = rgb3("base_top")
+PINK = rgb3("pink")
+ORCHID = rgb3("orchid")
+PEACH = rgb3("peach")
+MINT = rgb3("mint")
+LIME = rgb3("lime")
+ROSE = rgb3("rose")
+TEXT = rgb3("text")
+MUTED = rgb3("muted")
+DIM = rgb3("dim")
+WHITE_HEX = hex_of("white")
 
 UI_FONT = "Chakra Petch"
 ICON_FONT = "JetBrainsMono Nerd Font"
@@ -273,7 +276,7 @@ class Welcome(Gtk.Window):
         self.title_size = 58.0
 
         self.title_layout = self.layout(
-            f'<span foreground="#ffffff" weight="bold">NEON DUSK</span>',
+            f'<span foreground="{WHITE_HEX}" weight="bold">NEON DUSK</span>',
             self.title_size, cache=False,
         )
         self.title_w, self.title_h = self.title_layout.get_pixel_size()
