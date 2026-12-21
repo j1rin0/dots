@@ -32,20 +32,45 @@ try:
 except (ValueError, ImportError):
     GtkLayerShell = None
 
-from neonpalette import hex_of, rgb3
+from neonpalette import RELEASE
 
-BASE = rgb3("base")
-BASE_TOP = rgb3("base_top")
-PINK = rgb3("pink")
-ORCHID = rgb3("orchid")
-PEACH = rgb3("peach")
-MINT = rgb3("mint")
-LIME = rgb3("lime")
-ROSE = rgb3("rose")
-TEXT = rgb3("text")
-MUTED = rgb3("muted")
-DIM = rgb3("dim")
-WHITE_HEX = hex_of("white")
+
+def hx(value):
+    value = value.lstrip("#")
+    return tuple(int(value[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+# --------------------------------------------------------- release theme ---
+# The What's new card wears the theme of the update rather than the wallpaper.
+# Change this block (plus release.conf) on every update.  v2.2 is
+# "Blue Christmas": midnight blue, frost blue, icicles and star gold.
+UPDATE_THEME = {
+    "backdrop": "#070c18",
+    "base": "#0c1221",
+    "base_top": "#19243f",
+    "primary": "#64c8ff",    # Christmas blue
+    "secondary": "#a9e4ff",  # icicle
+    "highlight": "#ffd98a",  # star gold
+    "cool": "#7de1f0",       # frost cyan
+    "soft": "#d9f4ff",       # snow
+    "text": "#f4fbff",
+    "muted": "#9cb7d6",
+    "dim": "#6f8cae",
+}
+
+BACKDROP = hx(UPDATE_THEME["backdrop"])
+BASE = hx(UPDATE_THEME["base"])
+BASE_TOP = hx(UPDATE_THEME["base_top"])
+PINK = hx(UPDATE_THEME["primary"])
+ORCHID = hx(UPDATE_THEME["secondary"])
+PEACH = hx(UPDATE_THEME["highlight"])
+MINT = hx(UPDATE_THEME["cool"])
+LIME = hx(UPDATE_THEME["soft"])
+ROSE = hx(UPDATE_THEME["soft"])
+TEXT = hx(UPDATE_THEME["text"])
+MUTED = hx(UPDATE_THEME["muted"])
+DIM = hx(UPDATE_THEME["dim"])
+WHITE_HEX = UPDATE_THEME["text"]
 
 UI_FONT = "Chakra Petch"
 ICON_FONT = "JetBrainsMono Nerd Font"
@@ -70,24 +95,24 @@ CACHE_PAD = 42
 CACHE_AFTER = 0.85
 
 CHANGES = [
-    ("Aa", "Bolder Chakra Petch type",
-     "Heavier, sharper type across the bar, menus, launcher and welcome card.",
+    ("󰀻", "A launcher with living search",
+     "SUPER + D is now a Cairo card with real app icons and side-slide typing.",
      PINK),
-    ("󰌌", "Typing that pops",
-     "Letters spring in as you type; matching rows settle with a quick fade.",
+    ("󰌌", "Typing pops in the launcher",
+     "Search letters slide in from the side in the app launcher, not only panels.",
      ORCHID),
-    ("󰍹", "Desktop widgets",
-     "A clock, calendar and live system cards — on the desktop, not the bar.",
-     MINT),
-    ("󰟶", "Gift-box workspaces",
-     "Workspace numbers now sit inside ribbon-wrapped presents (red at Christmas).",
-     ROSE),
-    ("󰻠", "Smoother than 30 fps",
-     "Guide tabs, typing and this changelog run at 60 fps with cached layers.",
+    ("󰃭", "Blue Christmas, this update only",
+     "This card wears its own frost-blue, icicle and star-gold release colours.",
      PEACH),
-    ("󰒓", "Calmer, cleaner menus",
-     "Refined cards, clearer hierarchy and consistent icons across every panel.",
+    ("󰂚", "A fresh name every update",
+     "The About entry and card heading change with each release: Blue Christmas.",
+     MINT),
+    ("󰒓", "Version 2.2",
+     "About, the panel footer and the welcome badge now all report v2.2.",
      LIME),
+    ("󰋼", "Changelog at the repo root",
+     "CHANGELOG.md sits beside README.md, newest first and labelled by version.",
+     ROSE),
 ]
 
 
@@ -135,9 +160,10 @@ def hexcolor(color):
 
 
 class Welcome(Gtk.Window):
-    def __init__(self, version):
+    def __init__(self, version, release_name=None):
         super().__init__(type=Gtk.WindowType.TOPLEVEL)
         self.version = version
+        self.release_name = release_name or RELEASE["RELEASE_NAME"]
         self.start = GLib.get_monotonic_time() / 1_000_000
         self.elapsed = 0.0
         self.pointer = (960.0, 540.0)
@@ -296,15 +322,21 @@ class Welcome(Gtk.Window):
             byte = next_byte
 
         self.subtitle_y = self.title_y + self.title_h
+        safe_name = (
+            self.release_name.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .upper()
+        )
         self.eyebrow = self.layout(
             f'<span foreground="{hexcolor(MINT)}" weight="bold">'
-            "WHAT &#183; CHANGED</span>",
+            f"{safe_name} &#183; WHAT CHANGED</span>",
             10.5,
         )
         self.subtitle = self.layout(
             f'<span foreground="{hexcolor(MUTED)}" weight="medium">'
-            "the 2.1 update &#183; bolder type, 60 fps motion, desktop widgets and gifts"
-            "</span>",
+            f"the {self.version} update &#183; animated launcher search, "
+            "blue christmas colours and a tidier repo</span>",
             12.2,
             width=680,
             ellipsize=True,
@@ -469,7 +501,7 @@ class Welcome(Gtk.Window):
     def render_backdrop(self, width, height):
         surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
         cr = cairo.Context(surface)
-        cr.set_source_rgba(0.043, 0.027, 0.063, 0.82)
+        cr.set_source_rgba(*rgba(BACKDROP, 0.86))
         cr.paint()
 
         for ox, oy, radius, color, alpha in self.orbs:
@@ -905,7 +937,8 @@ class Welcome(Gtk.Window):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--version", default="2.1")
+    parser.add_argument("--version", default=RELEASE["RELEASE_VERSION"])
+    parser.add_argument("--name", default=RELEASE["RELEASE_NAME"])
     args = parser.parse_args()
 
     if GtkLayerShell is None:
@@ -914,7 +947,7 @@ def main():
 
     GLib.set_prgname("neonwelcome")
     Gdk.set_program_class("neonwelcome")
-    Welcome(args.version)
+    Welcome(args.version, args.name)
     Gtk.main()
     return 0
 

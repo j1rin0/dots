@@ -47,6 +47,36 @@ STATE_FILE = os.path.join(
     os.path.expanduser("~"), ".config", "hypr", "state", "palette.json"
 )
 
+RELEASE_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "release.conf"
+)
+
+
+def _load_release():
+    info = {
+        "RELEASE_VERSION": "2.2",
+        "RELEASE_NAME": "Blue Christmas",
+        "RELEASE_TAB": "Blue Christmas · v2.2",
+    }
+    try:
+        with open(RELEASE_FILE, "r", encoding="utf-8") as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return info
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key in info and value:
+            info[key] = value
+    return info
+
+
+RELEASE = _load_release()
+
 
 def _load():
     colors = dict(DEFAULTS)

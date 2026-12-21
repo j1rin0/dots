@@ -3,9 +3,10 @@
 Neon Dusk Hyprland dotfiles for a low-spec laptop
 (Ryzen 5 3500U · Radeon Vega 8 · 6.7 GB RAM).
 
-The whole rice — bar, panels, launcher, lock screen, notifications, terminal
-and fetch — recolours itself from the active wallpaper around the Neon Dusk
-palette, always staying blue-free.
+The whole rice — bar, panels, lock screen, notifications, terminal and fetch —
+recolours itself from the active wallpaper around the Neon Dusk palette,
+always staying blue-free on the desktop. The What's new card is the one
+deliberate exception: each update dresses it in its own release theme and name.
 
 > **Entirely vibecoded.**
 
@@ -20,16 +21,17 @@ Every update is listed newest-first in
   close-window). Helper scripts: workspace switch, year calendar toggle,
   16-wallpaper gallery, click-through bar panels, tabbed customization guide
   (SUPER + H), now-playing, clipboard, settings, focus timer, monitor focus,
-  reload, screenshots, power menu, and an animated “what changed” welcome card.
+  reload, screenshots, power menu, an animated Cairo app launcher (SUPER + D),
+  and an animated “what changed” welcome card.
 - **Typography & motion** — **Chakra Petch** (six OFL weights bundled in
   `config/fonts/ChakraPetch/`) is the primary UI font across waybar, Cairo
   panels, the welcome card, wofi menus and the lock screen; JetBrainsMono Nerd
-  Font stays as the icon fallback and terminal font. Panels and the welcome
-  card run on cached surfaces with a 16 ms tick; the search box slides each
-  typed letter in from the side — a hot-pink character emerging from the right
-  edge of its cell and settling into the text colour, with an expanding pink
-  underline pulse, yellow spark and a caret that holds steady while you type —
-  plus a 60 fps-feel title/changelog reveal.
+  Font stays as the icon fallback and terminal font. Panels, the app launcher
+  and the welcome card run on cached surfaces with a 16 ms tick; the search box
+  slides each typed letter in from the side — a hot-pink character emerging
+  from the right edge of its cell and settling into the text colour, with an
+  expanding pink underline pulse, yellow spark and a caret that holds steady
+  while you type — plus a 60 fps-feel title/changelog reveal.
 - **Lock screen** — `SUPER + L` locks with hyprlock over a blurred wallpaper
   with palette-tinted snow (a separate transparent `snowlock.py` layer, since
   hyprlock cannot animate backgrounds). Lock colours follow the active theme;
@@ -70,19 +72,30 @@ Every update is listed newest-first in
   spark, while the caret stays solid until you pause before blinking; the panel
   reopens on the same tab after a toggle. State lives in
   `~/.config/hypr/state/`; with no state files the stock Neon Dusk look is used.
-- **Welcome screen** — the first login after an update plays the v2.1 animated
+- **Animated app launcher** — `SUPER + D` opens a Cairo card with real
+  application icons, names and descriptions, multi-word live filtering across
+  names/descriptions/keywords, arrow-key navigation, mouse hover/click and
+  scrolling. The search box uses the same per-letter side-slide typing
+  animation as the panels. The same key closes it, `Esc` dismisses it and
+  workspace switches close it; Enter launches the selected application.
+- **Welcome screen** — the first login after an update plays the v2.2 animated
   “what changed” card: a cached nebula backdrop, a letter-staggered gradient
   title and changelog rows that slide in one at a time. It prewarms its
   surfaces so the reveal runs near 60 fps, closes itself after 18 seconds or on
-  any key/click, and is replayable from Customize → About → What's new.
-- **Cairo panels** — the bar details, customize guide, settings, power menu and
-  widget picker are drawn by `neonpanel.py` (GTK + Cairo + Pango), with cached
-  card and row surfaces. The CPU/RAM panels show one continuous 2-minute line
-  with an area gradient and hover crosshair, not braille/block glyphs. Panels
-  drop in from the top-right under the bar.
-- **Wofi** — Chakra Petch styling for the app launcher, clipboard, now-playing,
-  focus timer, year calendar and wallpaper gallery (with a Cairo panel fallback
-  for info). The calendar is a dense 4×3 year sheet with a progress header.
+  any key/click, and is replayable from Customize → About → its update-themed
+  entry. Every update gives the card a new name and colour theme (`release.conf`
+  + `UPDATE_THEME` in `welcome.py`); v2.2 is **Blue Christmas** (midnight blue,
+  frost blue, icicles and star gold). Its version is remembered in
+  `state/welcome`, so it shows once per update.
+- **Cairo panels** — the app launcher, bar details, customize guide, settings,
+  power menu and widget picker are drawn by `neonpanel.py` (GTK + Cairo +
+  Pango), with cached card and row surfaces (the launcher paints only visible
+  rows from cached layouts and app icons). The CPU/RAM panels show one
+  continuous 2-minute line with an area gradient and hover crosshair, not
+  braille/block glyphs. Panels drop in from the top-right under the bar.
+- **Wofi** — Chakra Petch styling for the clipboard, now-playing, focus timer,
+  year calendar and wallpaper gallery (with a Cairo panel fallback for info).
+  The calendar is a dense 4×3 year sheet with a progress header.
 - **Kitty** — terminal palette recoloured from the wallpaper (open windows
   reload on `SIGUSR1`).
 - **Fastfetch** — festive Arch Linux logo (gradient Arch “A” in a Santa hat
@@ -92,9 +105,9 @@ Every update is listed newest-first in
   palette.
 - **Mako** — notification style with wallpaper-tinted background and border.
 - **Typing pop** — a short CC0 bubble pop on every key press, but only while a
-  wofi menu or a Cairo panel is open (launcher, calendar, gallery, bar details,
-  customize guide). Implemented as a small systemd user service; silent
-  everywhere else.
+  wofi menu or a Cairo panel is open (app launcher, calendar, gallery, bar
+  details, customize guide). Implemented as a small systemd user service;
+  silent everywhere else.
 
 ## Keybinds at a glance
 
@@ -162,7 +175,9 @@ udev rule (typing pop), and `python-gobject`, `python-cairo`,
   accents and lilac text. Blue and cyan-blue hues are folded into mint or
   orchid, so the UI stays deliberately **blue-free**. Stock fallbacks (used
   before the first sample): dark plum `#17111f`, hot pink `#ff5c9e`, orchid
-  `#c77dff`, peach `#ffa657`, mint `#6ee7d8`.
+  `#c77dff`, peach `#ffa657`, mint `#6ee7d8`. The What's new card is separate
+  from this palette and wears its release theme instead (v2.2 = Blue Christmas,
+  as requested for that update).
 - Theme state lives in `~/.config/hypr/state/palette.json` and `palette.env`.
   Switching wallpapers in the gallery (`SUPER + W`) re-derives it
   automatically; theme.py recolours in place waybar's CSS, module formats and

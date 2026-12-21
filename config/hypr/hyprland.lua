@@ -8,7 +8,7 @@
 ------------------
 local terminal    = "kitty"
 local fileManager = "thunar"
-local menu        = "$HOME/.config/hypr/scripts/wofi-toggle.sh launcher wofi --show drun"
+local menu        = "$HOME/.config/hypr/scripts/launcher.sh"
 
 ------------------
 ----  STATE  ----

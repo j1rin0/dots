@@ -1,26 +1,53 @@
 # Changelog
 
-What changed in each update to `j1rin0/dots`, sorted newest → oldest.
-Commit links point at the GitHub history.
+What changed in each version of `j1rin0/dots`, sorted newest → oldest.
+Each heading is the update version; commit links point at the GitHub history.
 
-## 2026-12-21 — Changelog moved to the repo root
+## v2.2 — Animated launcher & Blue Christmas What's new
+
+- **Animated app launcher.** `SUPER + D` now opens a Cairo/Pango card drawn by
+  `neonpanel.py --launcher` (`scripts/launcher.sh`) instead of wofi: real app
+  icons from the icon theme, name and description rows, multi-word live
+  filtering across names/descriptions/keywords, keyboard navigation, mouse
+  hover/click and scroll. The same key closes it, `Esc` dismisses it, and
+  workspace switches close it too.
+- **The side-slide typing animation now runs in the launcher search** as well:
+  each new character enters from the right edge of its cell in hot pink,
+  slides into place and fades to the text colour with an underline pulse,
+  streak, spark and hold-while-typing caret.
+- **Version 2.2** across the About tab, panel footer and welcome card, driven
+  by a single `scripts/release.conf` (`RELEASE_VERSION`, `RELEASE_NAME`,
+  `RELEASE_TAB`).
+- **Update-themed What's new card.** Every update now gets a fresh name and a
+  colour theme of its own; v2.2 is **Blue Christmas** with midnight blue
+  surfaces, frost blue/icy accents, star gold highlights and a new name in the
+  Customize → About entry. The card's content was refreshed for the launcher
+  release. The desktop palette stays wallpaper-derived and blue-free.
+- **Changelog headings use version numbers** (`v2.2`, `v2.1.5`, …) instead of
+  dates, still sorted newest → oldest.
+- **Docs and keybinds** updated for the new launcher, version and themed card.
+
+## v2.1.5 — Changelog moved to the repo root
+([61ed7d2](https://github.com/j1rin0/dots/commit/61ed7d2b70a1808093faf4dfd308851ee3399714))
 
 - Moved the changelog to `CHANGELOG.md` in the repository root so it appears
   directly in the GitHub file list beside `README.md`, `install.sh`, `bashrc`
   and `.gitignore`.
 - Full per-update history stays below, sorted newest → oldest.
 
-## 2026-12-21 — Side-slide search typing & changelog
+## v2.1.4 — Side-slide search typing & changelog
+([33eaba0](https://github.com/j1rin0/dots/commit/33eaba08c29e540d11b1b0ce6293a2398efb8ba0))
 
 - **Search typing now enters from the side.** Every newly typed character
   emerges from the right edge of its cell in hot pink and slides into place,
   settling into the normal text colour. An expanding underline pulse, a small
   entry streak and spark sit under the newest letter, and the caret stays solid
   while you type before blinking once you pause.
-- **Changelog added.** This file lives in the `changelog/` folder, is linked
-  from the README and is published as a GitHub release.
+- **Changelog added** (originally in `changelog/CHANGELOG.md`, later moved to
+  the repository root), linked from the README and published as a GitHub
+  release.
 
-## 2026-12-21 — Festive Arch logo, gift open/close animation, livelier typing
+## v2.1.3 — Festive Arch logo, gift open/close animation, livelier typing
 ([5b04d3e](https://github.com/j1rin0/dots/commit/5b04d3e5ebb998f7fb69dec9fd5bbc25e324c60a))
 
 - **Festive Arch Linux fastfetch logo.** Replaced the torii gate with a
@@ -37,7 +64,7 @@ Commit links point at the GitHub history.
 - Regenerated gift assets and Christmas keyframes in `render-gifts.py` /
   `render-xmas.sh`; docs updated.
 
-## 2026-12-19 — Palette derived from the active wallpaper
+## v2.1.2 — Palette derived from the active wallpaper
 ([8359c31](https://github.com/j1rin0/dots/commit/8359c3152b7b))
 
 - **Whole-rice auto theme.** `theme.py` samples the active wallpaper, picks
@@ -55,7 +82,7 @@ Commit links point at the GitHub history.
   `--dry-run`, `--no-reload` and optional wallpaper-path support.
 - The installer re-derives the palette after updating.
 
-## 2026-12-19 — One-command installer
+## v2.1.1 — One-command installer
 ([f54102c](https://github.com/j1rin0/dots/commit/f54102cdd6))
 
 - Added `install.sh`: installs from a clone or downloads the latest `main`
@@ -67,7 +94,7 @@ Commit links point at the GitHub history.
 - Added `--no-udev` (no root/sudo, typing pop stays silent) and `--no-bashrc`
   flags plus `--help`.
 
-## 2026-12-19 — Chakra Petch UI, gift workspaces, desktop widgets, faster menus
+## v2.1 — Chakra Petch UI, gift workspaces, desktop widgets, faster menus
 ([315b9bf](https://github.com/j1rin0/dots/commit/315b9bf484))
 
 - **Chakra Petch** (six OFL weights bundled in `config/fonts/ChakraPetch/`)
@@ -87,19 +114,19 @@ Commit links point at the GitHub history.
   with trend, now/avg/peak/low and axis, fed by the `sysstat` sampler service.
 - **Lock-screen snow** (`snowlock.py` behind hyprlock) with a static-snow switch
   in the customize menu; snow follows the theme palette from the next update.
-- **Welcome card v2.1**: animated “what changed” screen with cached nebula,
+- **Welcome card** animated “what changed” screen with cached nebula,
   letter-staggered gradient title and staggered changelog rows; shown once per
-  version and replayable from **About → What's new**.
+  version and replayable from **About**.
 - **Christmas mode** decorations expanded across bar (Santa hats, candy-stripe
   border, garland dots), wofi accents, Hyprland borders and lock greeting.
 
-## 2026-12-13 — Navigation keys silent in the typing pop
+## v2.0.2 — Navigation keys silent in the typing pop
 ([e3a2646](https://github.com/j1rin0/dots/commit/e3a264610c))
 
 - Modifiers, arrows, Tab, Enter, Esc, F-keys and key auto-repeat no longer
   trigger the typing pop; only printable typing clicks.
 
-## 2026-12-13 — CC0 typing pop for wofi menus
+## v2.0.1 — CC0 typing pop for wofi menus
 ([74009e7](https://github.com/j1rin0/dots/commit/74009e77e7))
 
 - Added a short CC0 bubble pop on every key press, only while a wofi menu or
@@ -108,7 +135,7 @@ Commit links point at the GitHub history.
   listener and the `72-input-uaccess.rules` udev rule; bundled
   `sounds/type-pop.wav`.
 
-## 2026-12-13 — Neon Dusk palette, 4×3 calendar, right-anchored panels
+## v2.0 — Neon Dusk palette, 4×3 calendar, right-anchored panels
 ([8e64172](https://github.com/j1rin0/dots/commit/8e64172bfc))
 
 - Replaced Tokyo Night with the **Neon Dusk** palette: dark plum base, hot
@@ -126,7 +153,7 @@ Commit links point at the GitHub history.
 - Recoloured waybar, kitty, wofi, mako, fastfetch (torii), hyprlock and
   hyprpaper to Neon Dusk.
 
-## 2026-12-11 — Initial release
+## v1.0 — Initial release
 ([978df30](https://github.com/j1rin0/dots/commit/978df30646))
 
 - First version: Tokyo Night Hyprland dotfiles for a low-spec laptop

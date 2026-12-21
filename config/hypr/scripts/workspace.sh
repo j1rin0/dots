@@ -9,14 +9,21 @@ export HYPRLAND_INSTANCE_SIGNATURE="${HYPRLAND_INSTANCE_SIGNATURE:-$(ls -1 "$XDG
 target="${1:-1}"
 move="${2:-}"
 
-# Close a panel that may be covering the switch, and clear its toggle state.
+# Close any panel that may be covering the switch, including the Cairo
+# app launcher (SUPER + D), customize guide, power menu and detail panels.
 pkill -x wofi 2>/dev/null || true
-rm -f "$XDG_RUNTIME_DIR"/hypr-calendar.pid \
-      "$XDG_RUNTIME_DIR"/hypr-sysinfo.pid \
-      "$XDG_RUNTIME_DIR"/hypr-guide.pid \
-      "$XDG_RUNTIME_DIR"/hypr-media.pid \
-      "$XDG_RUNTIME_DIR"/hypr-clipboard.pid \
-      "$XDG_RUNTIME_DIR"/hypr-settings.pid 2>/dev/null || true
+for name in launcher customize power widgets wallpaper sysinfo media \
+            clipboard settings focus focusmenu guide calendar; do
+    file="$XDG_RUNTIME_DIR/hypr-$name.pid"
+    [[ -r $file ]] || continue
+    pid="$(cat "$file" 2>/dev/null || true)"
+    if [[ -n ${pid:-} && $pid =~ ^[0-9]+$ ]]; then
+        kill "$pid" 2>/dev/null || true
+    fi
+    rm -f "$file"
+done
+rm -f "$XDG_RUNTIME_DIR"/hypr-launcher-sel \
+      "$XDG_RUNTIME_DIR"/hypr-customize-sel 2>/dev/null || true
 
 # Hyprland 0.57 parses `hyprctl dispatch` as Lua, so send descriptors.
 if [[ $move == move ]]; then

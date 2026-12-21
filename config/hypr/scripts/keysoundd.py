@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Play a soft pop for each key press, but only while a menu is open.
 
-Menus are the wofi launcher and the neonpanel menus (customize, widgets,
-settings). The sound (`sounds/type-pop.wav`) is a CC0 "Bubble Pop UI" clip by
+Menus are the neonpanel app launcher + menus (customize, widgets, settings)
+and the remaining wofi pickers. The sound (`sounds/type-pop.wav`) is a CC0
+"Bubble Pop UI" clip by
 el_boss, downloaded from StoryCut's public-domain pop pack (source Freesound
 669918).
 

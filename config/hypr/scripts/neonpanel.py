@@ -4,7 +4,11 @@
 Two modes, both drawn with cairo + Pango on a GTK layer-shell surface:
 
   neonpanel.py --menu --title Customize  < items.tsv
+  neonpanel.py --launcher
   neonpanel.py --info --title CPU --chart cpu < lines.txt
+
+Launcher mode scans installed .desktop applications, draws them with their real
+icons and prints the chosen .desktop file path (the wrapper launches it).
 
 Info mode takes Pango markup lines on stdin. The line ``__CHART__`` is replaced
 by a real, continuously stroked 2-minute history chart (area gradient, grid,
@@ -31,7 +35,9 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("PangoCairo", "1.0")
-from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo  # noqa: E402
+from gi.repository import (  # noqa: E402
+    Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo,
+)
 
 try:
     gi.require_version("GtkLayerShell", "0.1")
@@ -42,7 +48,7 @@ except (ValueError, ImportError):
 # ---------------------------------------------------------------- palette ---
 # Loaded from state/palette.json (derived from the active wallpaper by
 # theme.py); falls back to stock Neon Dusk when no theme has been applied yet.
-from neonpalette import hex_of, rgb3
+from neonpalette import RELEASE, hex_of, rgb3
 
 BASE_TOP = rgb3("base_top")
 BASE_BOTTOM = rgb3("base")
@@ -183,6 +189,8 @@ class Panel(Gtk.Window):
         self.closing = False
         self.animating = True
         self.tabs_mode = bool(spec.get("tabs"))
+        self.launcher = bool(spec.get("launcher"))
+        self.launcher_icons = {}
         self.tabs = []
         self.tab_index = 0
         self.sidebar_w = 166.0
@@ -353,6 +361,9 @@ class Panel(Gtk.Window):
         self.intro_len = 0.17
         self.tab_index = 0
         self.rows_key = None
+        if self.launcher:
+            self.prepare_launcher()
+            return
         if self.tabs_mode:
             self.prepare_tabs()
             return
@@ -397,6 +408,73 @@ class Panel(Gtk.Window):
         self.highlight_y = None
         self.selected = 0 if any(i["id"] != "-" for i in self.filtered) else -1
         self.total_list_height = rows
+
+    def prepare_launcher(self):
+        """Installed applications as rows, with real icons and live search."""
+        self.intro_len = 0.17
+        self.menu_items = []
+        seen = set()
+        try:
+            apps = Gio.AppInfo.get_all()
+        except Exception:
+            apps = []
+        for app in apps:
+            try:
+                if not app.should_show():
+                    continue
+                name = (app.get_display_name() or app.get_name() or "").strip()
+                desktop = ""
+                if hasattr(app, "get_filename"):
+                    desktop = app.get_filename() or ""
+                if not desktop:
+                    app_id = app.get_id() or ""
+                    info = Gio.DesktopAppInfo.new(app_id) if app_id else None
+                    if info is not None:
+                        desktop = info.get_filename() or ""
+                if not name or not desktop or desktop in seen:
+                    continue
+                seen.add(desktop)
+                try:
+                    desc = (app.get_description() or "").strip()
+                except Exception:
+                    desc = ""
+                if not desc:
+                    try:
+                        desc = (app.get_generic_name() or "").strip()
+                    except Exception:
+                        desc = ""
+                try:
+                    keywords = " ".join(app.get_keywords() or [])
+                except Exception:
+                    keywords = ""
+                self.menu_items.append({
+                    "id": desktop,
+                    "label": name,
+                    "value": "",
+                    "icon": "",
+                    "desc": desc,
+                    "keywords": keywords,
+                    "gio_icon": app.get_icon(),
+                })
+            except Exception:
+                continue
+        self.menu_items.sort(key=lambda item: (item["label"].lower(), item["id"]))
+        self.filtered = list(self.menu_items)
+        self.section_headers = {}
+        self.row_height = 54.0
+        self.heading_height = 30.0
+        header = 116.0
+        footer = 46.0
+        gap = 16.0
+        self.total_height = int(min(940, max(360, self.spec.get("height") or 660)))
+        self.list_top = SHADOW + PAD + header
+        self.footer_top = self.total_height - SHADOW - PAD - footer
+        self.list_height = max(60.0, self.footer_top - gap - self.list_top)
+        self.view_scroll = 0.0
+        self.target_scroll = 0.0
+        self.highlight_y = None
+        self.selected = 0 if self.filtered else -1
+        self.total_list_height = len(self.filtered) * self.row_height
 
     def prepare_tabs(self):
         """Tabbed "guide" menu: ``#TAB <name> <-> <icon>`` starts a page."""
@@ -579,15 +657,18 @@ class Panel(Gtk.Window):
         return False
 
     def refilter(self, keep_anim=False):
-        query = self.query.lower()
-        if query:
-            self.filtered = [
-                item for item in self.menu_items
-                if item["id"] != "-"
-                and (query in item["label"].lower()
-                     or query in item["desc"].lower()
-                     or query in item["id"].lower())
-            ]
+        tokens = self.query.lower().split()
+        if tokens:
+            self.filtered = []
+            for item in self.menu_items:
+                if item["id"] == "-":
+                    continue
+                haystack = " ".join((
+                    item["label"], item["desc"], item["id"],
+                    item.get("keywords") or "",
+                )).lower()
+                if all(token in haystack for token in tokens):
+                    self.filtered.append(item)
         else:
             self.filtered = [item for item in self.menu_items if item["id"] != "-"]
         self.selected = 0 if self.filtered else -1
@@ -1308,13 +1389,15 @@ class Panel(Gtk.Window):
         self.draw_search(cr, x, search_y, content_w, tabs)
         self.draw_rows_viewport(cr, x, content_w, now)
 
-        if tabs:
+        if self.launcher:
+            hints = [("↑↓", "move"), ("⏎", "launch"), ("esc", "close")]
+        elif tabs:
             hints = [("↑↓", "move"), ("tab", "tabs"), ("⏎", "select"),
                      ("esc", "close")]
         else:
             hints = [("↑↓", "move"), ("⏎", "select"), ("esc", "close")]
         self.footer(cr, full_x, self.footer_top, full_w, hints,
-                    "neon dusk · 2.1")
+                    f"neon dusk · {RELEASE['RELEASE_VERSION']}")
 
         if use_group:
             cr.pop_group_to_source()
@@ -1414,8 +1497,12 @@ class Panel(Gtk.Window):
                 cr.rectangle(cursor_x + 1, y + 8, 2, 18)
                 cr.fill()
         else:
+            hint_text = (
+                "Search apps…" if self.launcher
+                else ("Search this tab…" if tabs else "Type to filter…")
+            )
             hint = self.make_layout(
-                "Search this tab…" if tabs else "Type to filter…",
+                hint_text,
                 size=12.0, weight="medium", color=MUTED_LO_HEX,
             )
             cr.move_to(x + 40, y + 7.5)
@@ -1432,7 +1519,9 @@ class Panel(Gtk.Window):
             if hy + rows_h > self.list_top - 2 and hy < self.list_top + self.list_height + 2:
                 self.draw_highlight(cr, x, hy, width, rows_h)
 
-        if self.rows_key != self.rows_identity(width) or self.rows_surface is None:
+        if not self.launcher and (
+            self.rows_key != self.rows_identity(width) or self.rows_surface is None
+        ):
             self.rows_surface = self.render_rows_surface(x, width)
             self.rows_key = self.rows_identity(width)
 
@@ -1445,7 +1534,25 @@ class Panel(Gtk.Window):
         cr.save()
         cr.rectangle(x, self.list_top, width, self.list_height)
         cr.clip()
-        if visible and self.rows_surface is not None:
+        if self.launcher:
+            # Launchers can hold 100+ apps: paint only the visible rows from
+            # cached Pango layouts and pixbufs instead of one huge surface.
+            if visible:
+                if row_alpha < 0.999:
+                    cr.push_group()
+                first = max(0, int(self.view_scroll // self.row_height) - 1)
+                for index in range(first, len(visible)):
+                    oy = index * self.row_height
+                    sy = self.list_top + oy - self.view_scroll + row_dy
+                    if sy > self.list_top + self.list_height:
+                        break
+                    if sy + self.row_height < self.list_top:
+                        continue
+                    self.paint_row(cr, x, sy + 4, width, visible[index])
+                if row_alpha < 0.999:
+                    cr.pop_group_to_source()
+                    cr.paint_with_alpha(row_alpha)
+        elif visible and self.rows_surface is not None:
             cr.set_source_surface(
                 self.rows_surface,
                 x,
@@ -1459,14 +1566,16 @@ class Panel(Gtk.Window):
 
         if not visible:
             empty = self.make_layout(
-                "Nothing matches", size=13.0, weight="bold", color=MUTED_HI_HEX
+                "No apps match" if self.launcher else "Nothing matches",
+                size=13.0, weight="bold", color=MUTED_HI_HEX,
             )
             ew, eh = empty.get_pixel_size()
             cr.move_to(x + (width - ew) / 2,
                        self.list_top + self.list_height / 2 - 20)
             PangoCairo.show_layout(cr, empty)
             sub = self.make_layout(
-                "try a shorter word or switch tabs",
+                "try another search" if self.launcher
+                else "try a shorter word or switch tabs",
                 size=10.5, weight="medium", color=MUTED_LO2_HEX,
             )
             sw, _sh = sub.get_pixel_size()
@@ -1529,22 +1638,88 @@ class Panel(Gtk.Window):
             self.paint_row(cr, x, oy + 4, width, item)
         return surface
 
+    def launcher_pixbuf(self, item):
+        key = item["id"]
+        if key in self.launcher_icons:
+            return self.launcher_icons[key]
+        pb = None
+        icon = item.get("gio_icon")
+        try:
+            if isinstance(icon, Gio.EmblemedIcon):
+                icon = icon.get_icon()
+            if isinstance(icon, Gio.ThemedIcon):
+                theme = Gtk.IconTheme.get_default()
+                for name in icon.get_names():
+                    try:
+                        pb = theme.load_icon(
+                            name, 32, Gtk.IconLookupFlags.FORCE_SIZE
+                        )
+                    except GLib.Error:
+                        pb = None
+                    if pb is not None:
+                        break
+            elif isinstance(icon, Gio.FileIcon):
+                path = icon.get_file().get_path()
+                if path and os.path.exists(path):
+                    pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                        path, 32, 32, True
+                    )
+        except Exception:
+            pb = None
+        if pb is None:
+            try:
+                pb = Gtk.IconTheme.get_default().load_icon(
+                    "application-x-executable", 32,
+                    Gtk.IconLookupFlags.FORCE_SIZE,
+                )
+            except Exception:
+                pb = None
+        self.launcher_icons[key] = pb
+        return pb
+
     def paint_row(self, cr, x, y, width, item):
         row_x = x + 10
         icon = item["icon"] or ""
-        if icon:
+        if self.launcher:
             rounded_path(cr, row_x, y + 8, 32, 32, 10)
-            cr.set_source_rgba(*rgba(TEXT, 0.035))
+            cr.set_source_rgba(*rgba(TEXT, 0.04))
             cr.fill()
             rounded_path(cr, row_x, y + 8, 32, 32, 10)
             cr.set_line_width(1)
-            cr.set_source_rgba(*rgba(TEXT, 0.06))
+            cr.set_source_rgba(*rgba(TEXT, 0.065))
             cr.stroke()
-            il = self.icon_layout(icon, size=15.0, color=ICON_HEX)
-            iw, ih = il.get_pixel_size()
-            cr.move_to(row_x + (32 - iw) / 2, y + 8 + (32 - ih) / 2)
-            PangoCairo.show_layout(cr, il)
-        label_x = row_x + (47 if icon else 8)
+            pb = self.launcher_pixbuf(item)
+            if pb is not None:
+                pw, ph = pb.get_width(), pb.get_height()
+                px = row_x + (32 - pw) / 2
+                py = y + 8 + (32 - ph) / 2
+                cr.save()
+                rounded_path(cr, row_x + 1, y + 9, 30, 30, 9)
+                cr.clip()
+                Gdk.cairo_set_source_pixbuf(cr, pb, px, py)
+                cr.rectangle(px, py, pw, ph)
+                cr.fill()
+                cr.restore()
+            else:
+                il = self.icon_layout("󰣆", size=15.0, color=ICON_HEX)
+                iw, ih = il.get_pixel_size()
+                cr.move_to(row_x + (32 - iw) / 2, y + 8 + (32 - ih) / 2)
+                PangoCairo.show_layout(cr, il)
+            label_x = row_x + 47
+        else:
+            if icon:
+                rounded_path(cr, row_x, y + 8, 32, 32, 10)
+                cr.set_source_rgba(*rgba(TEXT, 0.035))
+                cr.fill()
+                rounded_path(cr, row_x, y + 8, 32, 32, 10)
+                cr.set_line_width(1)
+                cr.set_source_rgba(*rgba(TEXT, 0.06))
+                cr.stroke()
+                il = self.icon_layout(icon, size=15.0, color=ICON_HEX)
+                iw, ih = il.get_pixel_size()
+                cr.move_to(row_x + (32 - iw) / 2, y + 8 + (32 - ih) / 2)
+                PangoCairo.show_layout(cr, il)
+            label_x = row_x + (47 if icon else 8)
         avail = max(60.0, width - (label_x - x) - 112)
         label = self.make_layout(
             f'<span foreground="{TEXT_HEX}" weight="bold">{escape(item["label"])}</span>',
@@ -1700,6 +1875,7 @@ def read_history(metric, limit=40):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--menu", action="store_true")
+    parser.add_argument("--launcher", action="store_true")
     parser.add_argument("--info", action="store_true")
     parser.add_argument("--tabs", action="store_true")
     parser.add_argument("--title", default="")
@@ -1712,8 +1888,20 @@ def main():
     parser.add_argument("--tab-index", type=int, default=0)
     args = parser.parse_args()
 
-    lines = sys.stdin.read().splitlines()
-    if args.menu:
+    lines = [] if args.launcher else sys.stdin.read().splitlines()
+    if args.launcher:
+        spec = {
+            "mode": "menu",
+            "launcher": True,
+            "title": args.title or "Applications",
+            "icon": args.icon or "󰀻",
+            "subtitle": args.subtitle or "type to search · enter to launch",
+            "rows": [],
+            "width": args.width or 660,
+            "tabs": False,
+            "tab_index": 0,
+        }
+    elif args.menu:
         options = ("--help", "-h", "--version")
         if any(opt in sys.argv for opt in options):
             print("neonpanel menu")

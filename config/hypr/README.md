@@ -36,8 +36,9 @@ The layout mirrors ilyamiro's Hyprland dots (`imperative-dots`, serpantinum
 shell). Every key does the same thing as his, with one deliberate exception:
 **SUPER + Q closes the window** here instead of toggling music. His panel
 shortcuts call his quickshell; the same panels are implemented locally with
-waybar plus Cairo `neonpanel.py` cards, with wofi kept for the launcher,
-clipboard, now-playing, focus timer, year calendar and wallpaper gallery.
+waybar plus Cairo `neonpanel.py` cards — including the animated app launcher —
+with wofi kept for the clipboard, now-playing, focus timer, year calendar and
+wallpaper gallery.
 
 ## Typography
 **Chakra Petch** is the primary UI typeface — waybar, the Cairo panels and
@@ -199,8 +200,9 @@ panels.
   with its source image, ten role swatches (base, surface, accent, secondary,
   warm, cool, success, warning, text, muted) that copy their hex value on
   click, and **Auto theme from wallpaper** to resample the active wallpaper.
-- **About** — version, replay of the animated changelog, the GitHub link and a
-  short description of the rice.
+- **About** — version (from `scripts/release.conf`), a replay of the animated
+  changelog under the current update's own name, the GitHub link and a short
+  description of the rice.
 
 Everything it changes is stored as small text files under `~/.config/hypr/state/`
 and defaults to the stock Neon Dusk look (and stock palette fallbacks) when
@@ -208,15 +210,28 @@ those files do not exist. Bar changes are applied by `scripts/bar-apply.py`,
 which rewrites the waybar layout, regenerates `waybar/extra.css` from the
 active palette and sends `SIGUSR2` to waybar. No restart needed.
 
+## App launcher
+`SUPER + D` runs `scripts/launcher.sh`, which opens the Cairo application
+launcher (`neonpanel.py --launcher`). It scans installed `.desktop`
+applications, draws their real icons, names and descriptions, filters live as
+you type and launches the selected entry with `gio launch`. The search box
+uses the same per-letter side-slide typing animation as the customize panel.
+Use arrows / mouse / scroll to move, Enter to launch, Esc or `SUPER + D` again
+to close. Switching workspaces kills the launcher along with the other panels.
+
 ## Welcome screen
 The first login after an update opens an animated “what changed” card
-(`scripts/welcome.py`, wrapped by `welcome.sh`). The 2.1 card prewarms its
-backdrop, gradient title, card chrome and row surfaces before it maps, so the
-reveal holds ~60 fps on the Vega 8: the title's letters drop in one at a time,
-the changelog rows slide in with a soft stagger, nebula particles drift behind
-the card, and it closes itself after 18 seconds — or on any key, click or
-`Esc`. It is replayable from **Customize → About → What's new**. The version
-it has already shown lives in `state/welcome`, so it appears once per update;
+(`scripts/welcome.py`, wrapped by `welcome.sh`). The version 2.2 card prewarms
+its backdrop, gradient title, card chrome and row surfaces before it maps, so
+the reveal holds ~60 fps on the Vega 8: the title's letters drop in one at a
+time, the changelog rows slide in with a soft stagger, nebula particles drift
+behind the card, and it closes itself after 18 seconds — or on any key, click
+or `Esc`. **Every update gives the card a new name and colour theme**: change
+`RELEASE_VERSION` / `RELEASE_NAME` / `RELEASE_TAB` in `scripts/release.conf`
+and `UPDATE_THEME` in `scripts/welcome.py`. v2.2 is **Blue Christmas** with
+midnight blue surfaces, frost-blue/icy accents and star-gold highlights; it is
+replayable from **Customize → About → Blue Christmas · v2.2**. The version it
+has already shown lives in `state/welcome`, so it appears once per update;
 `welcome.sh --force` ignores that check.
 
 ### Christmas mode
@@ -341,9 +356,11 @@ Config: `~/.config/fastfetch/config.jsonc`, artwork:
 - `scripts/calendar-year.py` — year calendar renderer
 - `scripts/keysoundd.py` — typing pop, active only while a menu/panel is open
 - `sounds/type-pop.wav` — CC0 pop clip used by the daemon
-- `scripts/wofi-toggle.sh` — generic wofi toggle used by `SUPER + D`
+- `scripts/launcher.sh` — `SUPER + D` Cairo app launcher (real icons + animated search)
+- `scripts/release.conf` — current release version, theme name and What's new label
+- `scripts/wofi-toggle.sh` — generic wofi toggle helper (calendar, timers, etc.)
 - `scripts/sysinfo.sh` — click-through bar detail panels
-- `scripts/neonpanel.py` — Cairo/Pango card renderer for menus and detail panels
+- `scripts/neonpanel.py` — Cairo/Pango card renderer for the app launcher, menus and detail panels
 - `scripts/desktopwidgets.py`, `scripts/desktop-widgets.sh` — click-through
   desktop clock / calendar / system cards (opt-in, off by default)
 - `scripts/render-gifts.py` — regenerates the wrapped-present workspace assets
@@ -354,7 +371,7 @@ Config: `~/.config/fastfetch/config.jsonc`, artwork:
 - `scripts/bar-set.sh` — cycles bar height/position/opacity
 - `scripts/customize.sh` — tabbed `SUPER + H` guide
 - `scripts/customize-widgets.sh` — standalone widget picker (also reachable from the guide)
-- `scripts/welcome.py`, `scripts/welcome.sh` — animated “what changed” card
+- `scripts/welcome.py`, `scripts/welcome.sh` — animated, update-themed “what changed” card
 - `scripts/xmas.sh`, `scripts/render-xmas.sh`, `scripts/xmas-bar.sh`,
   `scripts/xmas-lock-label.sh` — Christmas mode toggle, CSS generator, garland
   modules and lock greeting
@@ -373,7 +390,7 @@ Config: `~/.config/fastfetch/config.jsonc`, artwork:
 - `scripts/generate-wallpapers.sh` — regenerate the archived gradient set
 - `../fonts/ChakraPetch/` — bundled Chakra Petch font family (OFL)
 - `../fastfetch/` — fastfetch config and festive Arch artwork
-- `../waybar/`, `../wofi/`, `../kitty/`, `../mako/` — bar / launcher / terminal / notifications
+- `../waybar/`, `../wofi/`, `../kitty/`, `../mako/` — bar / wofi popups / terminal / notifications
 
 ## Theme
 The palette is wallpaper-reactive. `scripts/theme.py` samples the active
@@ -426,9 +443,10 @@ hot pink `#ff5c9e`, orchid `#c77dff`, peach `#ffa657`, mint `#6ee7d8`, lime
 ~/.config/hypr/scripts/theme.py --no-reload       # write files, skip reloads
 ```
 
-No blue accent: borders, bar, launcher, calendar, lock screen, notifications,
-terminal and fastfetch all share the wallpaper-derived pink/orchid/orange/mint
-family.
+No blue accent on the desktop: borders, bar, launcher, calendar, lock screen,
+notifications, terminal and fastfetch all share the wallpaper-derived
+pink/orchid/orange/mint family. (The What's new card is themed per update
+instead — v2.2 intentionally uses Blue Christmas colours.)
 
 ## Credit
 Keybind layout and overall restraint inspired by
