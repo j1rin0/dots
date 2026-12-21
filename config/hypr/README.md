@@ -24,6 +24,9 @@ Pass `--no-udev` to skip the root-owned udev rule (typing pop stays silent) or
 `--no-bashrc` to leave `~/.bashrc` untouched. From a clone, run
 `./install.sh`.
 
+Update history for every push lives in the repository at
+`changelog/CHANGELOG.md`.
+
 ## Session
 Log out of KDE, then pick **Hyprland** in the `ly` display manager (press `F2`
 to cycle sessions), and log in.
@@ -169,10 +172,11 @@ cost. With Christmas decorations on, an extra hyprlock label greets you with
 `SUPER + H` opens a tabbed guide modelled on ilyamiro's panel: a left sidebar
 switches between **Settings**, **System**, **Modules**, **Theme** and **About**.
 `Tab` / `Shift + Tab` / `←` / `→` change tabs, `↑↓` move, `Enter` selects, and
-typing filters the current tab. Each character you type pops in with a spring
-overshoot, warm glow halo, expanding pink underline pulse and yellow spark,
-while the caret stays solid during typing and only blinks once you pause; rows
-are cached surfaces so the 16 ms tick
+typing filters the current tab. Each character you type slides in from the
+side: it emerges from the right edge of its own cell in hot pink and settles
+into the text colour, with an expanding pink underline pulse, a small entry
+streak and yellow spark, while the caret stays solid during typing and only
+blinks once you pause; rows are cached surfaces so the 16 ms tick
 averages about 9 ms per redraw (~55–60 fps on the Vega 8). Selecting a toggle
 applies it and reopens the guide on the same tab, so the new value is visible
 immediately. Pressing `SUPER + H` again while open closes it, like the other

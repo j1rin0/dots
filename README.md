@@ -9,6 +9,9 @@ palette, always staying blue-free.
 
 > **Entirely vibecoded.**
 
+Every update is listed newest-first in
+[`changelog/CHANGELOG.md`](changelog/CHANGELOG.md).
+
 ## What's inside
 
 - **Hyprland** — direction-aware workspace slide, hand-tuned `expoOut` / `soft` /
@@ -22,10 +25,11 @@ palette, always staying blue-free.
   `config/fonts/ChakraPetch/`) is the primary UI font across waybar, Cairo
   panels, the welcome card, wofi menus and the lock screen; JetBrainsMono Nerd
   Font stays as the icon fallback and terminal font. Panels and the welcome
-  card run on cached surfaces with a 16 ms tick; the search box springs each
-  typed letter in with a popping amber/pink bloom, glow halo, expanding
-  underline pulse and a caret that holds steady while you type, plus a 60
-  fps-feel title/changelog reveal.
+  card run on cached surfaces with a 16 ms tick; the search box slides each
+  typed letter in from the side — a hot-pink character emerging from the right
+  edge of its cell and settling into the text colour, with an expanding pink
+  underline pulse, yellow spark and a caret that holds steady while you type —
+  plus a 60 fps-feel title/changelog reveal.
 - **Lock screen** — `SUPER + L` locks with hyprlock over a blurred wallpaper
   with palette-tinted snow (a separate transparent `snowlock.py` layer, since
   hyprlock cannot animate backgrounds). Lock colours follow the active theme;
@@ -60,9 +64,10 @@ palette, always staying blue-free.
   calendar and system monitor — all off by default), **Theme** (the live
   wallpaper-derived palette with its source wallpaper and ten role swatches,
   click to copy, plus **Auto theme from wallpaper** to resample) and **About**
-  (version, changelog replay, GitHub). The search box pops each typed letter
-  with a spring overshoot, warm glow halo and underlined pulse while typing,
-  with a caret that stays solid until you pause before blinking; the panel
+  (version, changelog replay, GitHub). The search box slides each typed letter
+  in from the side in hot pink — emerging from the right edge of its cell and
+  settling into the text colour — with an expanding underline pulse and yellow
+  spark, while the caret stays solid until you pause before blinking; the panel
   reopens on the same tab after a toggle. State lives in
   `~/.config/hypr/state/`; with no state files the stock Neon Dusk look is used.
 - **Welcome screen** — the first login after an update plays the v2.1 animated

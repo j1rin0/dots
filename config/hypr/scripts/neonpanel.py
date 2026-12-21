@@ -47,6 +47,7 @@ from neonpalette import hex_of, rgb3
 BASE_TOP = rgb3("base_top")
 BASE_BOTTOM = rgb3("base")
 PINK = rgb3("pink")
+PINK_HI = rgb3("pink_hi")
 ORCHID = rgb3("orchid")
 PEACH = rgb3("peach")
 MINT = rgb3("mint")
@@ -88,7 +89,7 @@ def detect_font(family):
 
 FONT = UI_FONT if detect_font(UI_FONT) else ICON_FONT
 
-TYPE_ANIM = 0.44       # per-character search pop duration (seconds)
+TYPE_ANIM = 0.40       # per-character search slide-in duration (seconds)
 CARET_HOLD = 0.52      # keep the caret solid while a word is being typed
 RADIUS = 20
 PAD = 26
@@ -1359,46 +1360,26 @@ class Panel(Gtk.Window):
                 )
                 cw, _ch = glyph.get_pixel_size()
                 if local < 1.0:
-                    # springy pop: small, hot pink and below the baseline, then
-                    # overshoots up into place and settles into the text colour
-                    appear = ease_out_back(clamp01(local * 1.08))
-                    appear_a = ease_out_cubic(clamp01(local * 2.6))
-                    rise = (1.0 - ease_out_back(clamp01(local * 1.12))) * 11.0
-                    glyph_scale = 0.24 + 0.76 * appear
-                    cx = cursor_x + cw / 2
-                    cy = base_y + 9
-                    halo_a = (1.0 - local) * (1.0 - local) * 0.42
-                    if halo_a > 0.004:
-                        radius = 16.0 + 10.0 * local
-                        grad = cairo.RadialGradient(cx, cy + 1, 1, cx, cy + 1, radius)
-                        grad.add_color_stop_rgba(0, *rgba(PINK, halo_a))
-                        grad.add_color_stop_rgba(0.55, *rgba(ORCHID, halo_a * 0.38))
-                        grad.add_color_stop_rgba(1, *rgba(ORCHID, 0.0))
-                        cr.save()
-                        cr.set_source(grad)
-                        cr.arc(cx, cy + 1, radius, 0, math.tau)
-                        cr.fill()
-                        cr.restore()
+                    # New letter slides in from the right edge of its own cell,
+                    # clipped so it visibly emerges from the side, tinted hot
+                    # pink and settling into the text colour.
+                    ease = ease_out_cubic(clamp01(local * 1.04))
+                    dx = 19.0 * (1.0 - ease)
                     cr.save()
-                    cr.translate(cx, cy)
-                    cr.scale(glyph_scale, glyph_scale)
-                    cr.translate(-cx, -cy)
-                    cr.push_group()
-                    cr.move_to(cursor_x, base_y + rise)
+                    cr.rectangle(cursor_x - 1.0, y + 2.0, cw + 2.0, 30.0)
+                    cr.clip()
+                    cr.move_to(cursor_x + dx, base_y)
                     PangoCairo.show_layout(
                         cr,
                         self.make_layout(escape(char), size=13.5, weight="bold",
                                          color=PINK_HI_HEX),
                     )
-                    cr.pop_group_to_source()
-                    cr.paint_with_alpha(appear_a)
-                    settle = ease_out_cubic(clamp01((local - 0.12) / 0.62))
-                    if settle > 0.0:
+                    if local > 0.22:
+                        cr.move_to(cursor_x + dx, base_y)
                         cr.push_group()
-                        cr.move_to(cursor_x, base_y + rise)
                         PangoCairo.show_layout(cr, glyph)
                         cr.pop_group_to_source()
-                        cr.paint_with_alpha(appear_a * settle)
+                        cr.paint_with_alpha(clamp01((local - 0.22) / 0.50))
                     cr.restore()
                     newest = (cursor_x, cw, local)
                 else:
@@ -1415,13 +1396,12 @@ class Panel(Gtk.Window):
                 rounded_path(cr, cx - pulse_w / 2, y + 29.0, pulse_w, 2.0, 1.0)
                 cr.set_source_rgba(*rgba(PINK, 0.80 * fade * fade))
                 cr.fill()
+                # little streak at the right edge of the cell as it enters
+                cr.set_source_rgba(*rgba(PINK_HI, 0.55 * fade * fade))
+                cr.rectangle(nx + cw + 0.5, y + 8.5, 1.6, 12.0)
+                cr.fill()
                 cr.set_source_rgba(*rgba(PINK, 0.9 * fade))
                 cr.arc(cx, y + 30.0, 1.3 + 1.9 * (1.0 - fade), 0, math.tau)
-                cr.fill()
-                # tiny warm spark lifting off above the new letter
-                spark_y = y + 7.5 - 8.0 * ease_out_cubic(local)
-                cr.set_source_rgba(*rgba(YELLOW, 0.85 * fade * fade))
-                cr.arc(cx + cw * 0.34, spark_y, 0.5 + 1.5 * fade, 0, math.tau)
                 cr.fill()
             caret_on = typing_age < CARET_HOLD or self.blink_state == 0
             if caret_on:
