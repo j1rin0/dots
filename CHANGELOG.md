@@ -3,6 +3,13 @@
 What changed in each update to `j1rin0/dots`, sorted newest → oldest.
 Commit links point at the GitHub history.
 
+## 2026-12-21 — Changelog moved to the repo root
+
+- Moved the changelog to `CHANGELOG.md` in the repository root so it appears
+  directly in the GitHub file list beside `README.md`, `install.sh`, `bashrc`
+  and `.gitignore`.
+- Full per-update history stays below, sorted newest → oldest.
+
 ## 2026-12-21 — Side-slide search typing & changelog
 
 - **Search typing now enters from the side.** Every newly typed character

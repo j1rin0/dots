@@ -24,8 +24,7 @@ Pass `--no-udev` to skip the root-owned udev rule (typing pop stays silent) or
 `--no-bashrc` to leave `~/.bashrc` untouched. From a clone, run
 `./install.sh`.
 
-Update history for every push lives in the repository at
-`changelog/CHANGELOG.md`.
+Update history for every push lives in `CHANGELOG.md` at the repository root.
 
 ## Session
 Log out of KDE, then pick **Hyprland** in the `ly` display manager (press `F2`

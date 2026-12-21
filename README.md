@@ -10,7 +10,7 @@ palette, always staying blue-free.
 > **Entirely vibecoded.**
 
 Every update is listed newest-first in
-[`changelog/CHANGELOG.md`](changelog/CHANGELOG.md).
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ## What's inside
 
