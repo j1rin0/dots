@@ -8,8 +8,17 @@ on=0
 [[ -r $state && "$(cat "$state")" == on ]] && on=1
 
 # Theme accents (theme.py); stock Christmas red/green when no palette yet.
-ROSE="#ff6b81"; LIME="#7ee787"; BASE="#17111f"
+ROSE="#ff6b81"; LIME="#7ee787"; YELLOW="#ffe08a"; WHITE="#fff7ff"; BASE="#17111f"
 [[ -r "$HOME/.config/hypr/state/palette.env" ]] && . "$HOME/.config/hypr/state/palette.env"
+
+hex_rgb() {
+    local h="${1#\#}"
+    printf '%d, %d, %d' "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"
+}
+ROSE_RGB="$(hex_rgb "$ROSE")"
+LIME_RGB="$(hex_rgb "$LIME")"
+YELLOW_RGB="$(hex_rgb "$YELLOW")"
+WHITE_RGB="$(hex_rgb "$WHITE")"
 
 waybar_css="$HOME/.config/waybar/xmas.css"
 hat="$HOME/.config/waybar/assets/santa-hat.png"
@@ -52,6 +61,7 @@ window#waybar {
 #workspaces button {
     background-image: url("$HOME/.config/waybar/assets/gift-xmas-idle.png");
     color: #ffe8c9;
+    animation: ws-close-xmas 0.34s linear 1;
 }
 
 #workspaces button.empty {
@@ -66,8 +76,65 @@ window#waybar {
 
 #workspaces button.active,
 #workspaces button.urgent {
-    background-image: url("$HOME/.config/waybar/assets/gift-xmas-active.png");
-    color: #fff6dd;
+    background-image: url("$HOME/.config/waybar/assets/gift-xmas-open.png");
+    color: $WHITE;
+    box-shadow: 0 0 6px 1px rgba($ROSE_RGB, 0.30);
+    animation: ws-open-xmas 0.44s linear 1;
+}
+
+/* Xmas presents pop their lid open and close it when leaving. */
+@keyframes ws-open-xmas {
+    0% {
+        background-image: url("$HOME/.config/waybar/assets/gift-xmas-active.png");
+        background-color: transparent;
+        box-shadow: 0 0 6px 1px rgba($ROSE_RGB, 0.30);
+        color: $WHITE;
+    }
+    35% {
+        background-image: url("$HOME/.config/waybar/assets/gift-xmas-open-1.png");
+        background-color: rgba($ROSE_RGB, 0.16);
+        box-shadow: 0 0 0 2px rgba($LIME_RGB, 0.38), 0 0 11px 2px rgba($ROSE_RGB, 0.50);
+        color: $WHITE;
+    }
+    68% {
+        background-image: url("$HOME/.config/waybar/assets/gift-xmas-open-2.png");
+        background-color: rgba($ROSE_RGB, 0.10);
+        box-shadow: 0 0 0 4px rgba($LIME_RGB, 0.22), 0 0 14px 4px rgba($ROSE_RGB, 0.52);
+        color: $YELLOW;
+    }
+    100% {
+        background-image: url("$HOME/.config/waybar/assets/gift-xmas-open.png");
+        background-color: transparent;
+        box-shadow: 0 0 6px 1px rgba($ROSE_RGB, 0.30);
+        color: $WHITE;
+    }
+}
+
+@keyframes ws-close-xmas {
+    0% {
+        background-image: url("$HOME/.config/waybar/assets/gift-xmas-open.png");
+        background-color: transparent;
+        box-shadow: 0 0 6px 1px rgba($ROSE_RGB, 0.30);
+        color: $WHITE;
+    }
+    32% {
+        background-image: url("$HOME/.config/waybar/assets/gift-xmas-close-1.png");
+        background-color: rgba($ROSE_RGB, 0.10);
+        box-shadow: 0 0 0 3px rgba($LIME_RGB, 0.20), 0 0 10px 2px rgba($ROSE_RGB, 0.36);
+        color: $WHITE;
+    }
+    65% {
+        background-image: url("$HOME/.config/waybar/assets/gift-xmas-close-2.png");
+        background-color: rgba($ROSE_RGB, 0.04);
+        box-shadow: 0 0 0 4px rgba($LIME_RGB, 0.0), 0 0 6px 1px rgba($ROSE_RGB, 0.18);
+        color: $WHITE;
+    }
+    100% {
+        background-image: url("$HOME/.config/waybar/assets/gift-xmas-idle.png");
+        background-color: transparent;
+        box-shadow: none;
+        color: #ffe8c9;
+    }
 }
 EOF
 fi

@@ -68,6 +68,7 @@ window#waybar {
     box-shadow: none;
     text-shadow: none;
     transition: color 120ms ease;
+    animation: ws-close 0.34s linear 1;
 }
 
 #workspaces button.empty {
@@ -84,14 +85,18 @@ window#waybar {
 #workspaces button.active {
     color: #fff7ff;
     background-color: transparent;
-    background-image: url("assets/gift-active.png");
+    background-image: url("assets/gift-open.png");
     font-weight: 700;
+    box-shadow: 0 0 6px 1px rgba(255, 92, 158, 0.26);
+    animation: ws-open 0.44s linear 1;
 }
 
 #workspaces button.urgent {
     color: #fff7ff;
     background-color: transparent;
-    background-image: url("assets/gift-active.png");
+    background-image: url("assets/gift-open.png");
+    box-shadow: 0 0 6px 1px rgba(255, 92, 158, 0.26);
+    animation: ws-open 0.44s linear 1;
 }
 
 #window {
@@ -187,6 +192,61 @@ menuitem {
 
 menuitem:hover {
     background: rgba(255, 92, 158, 0.14);
+}
+
+/* The active workspace pops its lid open; leaving it closes the lid again. */
+@keyframes ws-open {
+    0% {
+        background-image: url("assets/gift-active.png");
+        background-color: transparent;
+        box-shadow: 0 0 6px 1px rgba(255, 92, 158, 0.26);
+        color: #fff7ff;
+    }
+    35% {
+        background-image: url("assets/gift-open-1.png");
+        background-color: rgba(255, 92, 158, 0.16);
+        box-shadow: 0 0 0 2px rgba(255, 92, 158, 0.34), 0 0 11px 2px rgba(255, 92, 158, 0.48);
+        color: #fff7ff;
+    }
+    68% {
+        background-image: url("assets/gift-open-2.png");
+        background-color: rgba(255, 92, 158, 0.10);
+        box-shadow: 0 0 0 4px rgba(255, 92, 158, 0.20), 0 0 14px 4px rgba(255, 92, 158, 0.50);
+        color: #ffe08a;
+    }
+    100% {
+        background-image: url("assets/gift-open.png");
+        background-color: transparent;
+        box-shadow: 0 0 6px 1px rgba(255, 92, 158, 0.26);
+        color: #fff7ff;
+    }
+}
+
+@keyframes ws-close {
+    0% {
+        background-image: url("assets/gift-open.png");
+        background-color: transparent;
+        box-shadow: 0 0 6px 1px rgba(255, 92, 158, 0.26);
+        color: #fff7ff;
+    }
+    32% {
+        background-image: url("assets/gift-close-1.png");
+        background-color: rgba(255, 92, 158, 0.10);
+        box-shadow: 0 0 0 3px rgba(255, 92, 158, 0.18), 0 0 10px 2px rgba(255, 92, 158, 0.34);
+        color: #fff7ff;
+    }
+    65% {
+        background-image: url("assets/gift-close-2.png");
+        background-color: rgba(255, 92, 158, 0.04);
+        box-shadow: 0 0 0 4px rgba(255, 92, 158, 0.0), 0 0 6px 1px rgba(255, 92, 158, 0.16);
+        color: #fff7ff;
+    }
+    100% {
+        background-image: url("assets/gift-idle.png");
+        background-color: transparent;
+        box-shadow: none;
+        color: #e8d9ff;
+    }
 }
 
 @keyframes blink {

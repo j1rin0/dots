@@ -15,7 +15,7 @@ Outputs:
   ~/.config/hypr/hyprland.lua         borders + shadow colour
   ~/.config/kitty/kitty.conf          terminal palette
   ~/.config/mako/config               notification colours
-  ~/.config/fastfetch/config.jsonc    fetch text + recoloured torii logo
+  ~/.config/fastfetch/config.jsonc    fetch text + recoloured festive Arch logo
 
 Usage:
   theme.py [wallpaper] [--no-reload] [--quiet] [--print] [--dry-run]
@@ -89,7 +89,7 @@ TARGET_FILES = (
     "kitty/kitty.conf",
     "mako/config",
     "fastfetch/config.jsonc",
-    "fastfetch/art/torii.svg",
+    "fastfetch/art/arch-xmas.svg",
 )
 
 
@@ -482,9 +482,9 @@ def write_state(path, colors, hues, wallpaper):
 
 
 def render_fastfetch_logo(quiet=False):
-    """Re-render fastfetch's torii logo PNG from the recoloured SVG."""
-    svg = os.path.join(CONFIG, "fastfetch", "art", "torii.svg")
-    png = os.path.join(CONFIG, "fastfetch", "art", "torii.png")
+    """Re-render fastfetch's festive Arch logo PNG from the recoloured SVG."""
+    svg = os.path.join(CONFIG, "fastfetch", "art", "arch-xmas.svg")
+    png = os.path.join(CONFIG, "fastfetch", "art", "arch-xmas.png")
     if not os.path.isfile(svg):
         return
     rsvg = shutil.which("rsvg-convert")
@@ -500,7 +500,7 @@ def render_fastfetch_logo(quiet=False):
                        timeout=15, check=False)
     except (OSError, subprocess.SubprocessError) as exc:
         if not quiet:
-            print(f"theme: could not render torii logo: {exc}", file=sys.stderr)
+            print(f"theme: could not render festive Arch logo: {exc}", file=sys.stderr)
 
 
 def reload_clients(changed, palette_changed=True, quiet=False):
@@ -582,7 +582,7 @@ def main(argv=None):
     palette_changed = old_colors != colors
     write_state(PALETTE_JSON, colors, hues, wallpaper)
     changed = recolour_files(old_colors, colors, quiet=args.quiet)
-    if "fastfetch/art/torii.svg" in changed:
+    if "fastfetch/art/arch-xmas.svg" in changed:
         render_fastfetch_logo(quiet=args.quiet)
     if not args.no_reload:
         reload_clients(changed, palette_changed=palette_changed, quiet=args.quiet)

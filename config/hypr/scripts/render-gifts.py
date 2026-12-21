@@ -106,11 +106,33 @@ def bow_loop(cr, cx, cy, sx, sy, grad, edge):
     cr.stroke()
 
 
-def render(name, palette_name, mode):
+def mix_hex(a, b, t):
+    a = a.lstrip("#"); b = b.lstrip("#")
+    out = []
+    for i in (0, 2, 4):
+        va = int(a[i:i + 2], 16)
+        vb = int(b[i:i + 2], 16)
+        out.append(int(round(va + (vb - va) * t)))
+    return "#{:02x}{:02x}{:02x}".format(*out)
+
+
+def render(name, palette_name, mode, open_t=0.0, idle_mix=0.0, glow_scale=1.0,
+           opacity=1.0):
+    """Draw one workspace gift badge.
+
+    ``open_t`` goes from 0 (lid closed) to 1 (lid floating off, light and
+    sparkles escaping).  ``idle_mix`` fades an active badge back toward the
+    dim idle styling so the closing animation can hand off to gift-idle.png.
+    """
     pal = PALETTES[palette_name]
-    m = MODES[mode]
+    m = dict(MODES[mode])
+    if idle_mix > 0:
+        idle = MODES["idle"]
+        for key in ("dim", "plate_dim", "glow", "border_a"):
+            m[key] = m[key] + (idle[key] - m[key]) * idle_mix
+    open_t = max(0.0, min(1.0, open_t))
     dim = m["dim"]
-    alpha = m["alpha"]
+    alpha = m["alpha"] * opacity
 
     box0 = dim_color(pal["box"][0], dim)
     box1 = dim_color(pal["box"][1], dim)
@@ -122,6 +144,7 @@ def render(name, palette_name, mode):
     rib_edge = dim_color(pal["ribbon_edge"], min(1.0, dim + 0.1))
     bow0 = dim_color(pal["bow"][0], min(1.0, dim + 0.08))
     bow1 = dim_color(pal["bow"][1], min(1.0, dim + 0.02))
+    warm = pal["bow"][0]
 
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     cr = cairo.Context(surface)
@@ -130,7 +153,7 @@ def render(name, palette_name, mode):
     cr.push_group()
 
     # soft outer glow for active / hover
-    glow = m["glow"]
+    glow = m["glow"] * glow_scale
     if glow > 0:
         gr = cairo.RadialGradient(64, 60, 12, 64, 60, 60)
         gr.add_color_stop_rgba(0, *rgba(pal["glow"], 0.34 * glow))
@@ -140,25 +163,35 @@ def render(name, palette_name, mode):
         cr.rectangle(0, 0, W, H)
         cr.fill()
 
-    # ---- bow (behind the lid edge a little) ----
-    bow_grad = lin(24, 0, 104, 26, bow0, bow1)
-    bow_dark = dim_color(pal["bow_dark"], dim)
-    bow_loop(cr, 64, 19, 27, 13, bow_grad, bow_dark)      # left loop
-    bow_loop(cr, 64, 19, -27, 13, bow_grad, bow_dark)     # right loop
-    # knot
-    cr.save()
-    cr.translate(64, 18)
-    cr.scale(7.5, 8.5)
-    cr.arc(0, 0, 1, 0, math.tau)
-    cr.restore()
-    cr.set_source(lin(56, 10, 72, 26, rib0, bow1))
-    cr.fill_preserve()
-    cr.set_source_rgba(*rgba(bow_dark, 0.55))
-    cr.set_line_width(1.3)
-    cr.stroke()
+    if open_t > 0:
+        # warm light spilling out of the open box
+        gr2 = cairo.RadialGradient(64, 46, 4, 64, 46, 54)
+        gr2.add_color_stop_rgba(0, *rgba(warm, 0.34 * open_t))
+        gr2.add_color_stop_rgba(0.45, *rgba(pal["glow"], 0.16 * open_t))
+        gr2.add_color_stop_rgba(1, *rgba(pal["glow"], 0.0))
+        cr.set_source(gr2)
+        cr.rectangle(0, 0, W, H)
+        cr.fill()
 
-    # ---- box body ----
-    bx, by, bw, bh, br = 17, 44, 94, 62, 7
+        # sun-ray burst fanning up behind the lid
+        cr.save()
+        cr.translate(64, 46)
+        for k in range(7):
+            a = math.radians(-152 + k * (124 / 6))
+            half = math.radians(4.2)
+            r_in = 9.0
+            r_out = 19.0 + 33.0 * open_t + (6.0 if k % 2 == 0 else 0.0)
+            cr.move_to(math.cos(a - half) * r_in, math.sin(a - half) * r_in)
+            cr.line_to(math.cos(a - half) * r_out, math.sin(a - half) * r_out)
+            cr.line_to(math.cos(a + half) * r_out, math.sin(a + half) * r_out)
+            cr.line_to(math.cos(a + half) * r_in, math.sin(a + half) * r_in)
+            cr.close_path()
+        cr.set_source(lin(0, 0, 0, -46, warm, pal["glow"], 0.60 * open_t, 0.0))
+        cr.fill()
+        cr.restore()
+
+    # ---- box body (front drops slightly as the lid opens) ----
+    bx, by, bw, bh, br = 17, 44 + 14 * open_t, 94, 62 - 14 * open_t, 7
     cr.save()
     rounded(cr, bx, by, bw, bh, br)
     cr.clip()
@@ -194,6 +227,24 @@ def render(name, palette_name, mode):
     cr.set_source_rgba(*rgba(box_edge, 0.55))
     cr.stroke()
 
+    # ---- bow + lid (one group so the whole lid can levitate and tilt) ----
+    cr.push_group()
+    bow_grad = lin(24, 0, 104, 26, bow0, bow1)
+    bow_dark = dim_color(pal["bow_dark"], dim)
+    bow_loop(cr, 64, 19, 27, 13, bow_grad, bow_dark)      # left loop
+    bow_loop(cr, 64, 19, -27, 13, bow_grad, bow_dark)     # right loop
+    # knot
+    cr.save()
+    cr.translate(64, 18)
+    cr.scale(7.5, 8.5)
+    cr.arc(0, 0, 1, 0, math.tau)
+    cr.restore()
+    cr.set_source(lin(56, 10, 72, 26, rib0, bow1))
+    cr.fill_preserve()
+    cr.set_source_rgba(*rgba(bow_dark, 0.55))
+    cr.set_line_width(1.3)
+    cr.stroke()
+
     # ---- lid ----
     lx, ly, lw, lh, lr = 11, 24, 106, 22, 6
     cr.save()
@@ -220,36 +271,113 @@ def render(name, palette_name, mode):
     cr.set_source_rgba(*rgba(box_edge, 0.62))
     cr.stroke()
 
-    # ---- number plate / gift tag ----
-    px, py, pw, ph, pr = 27, 35, 74, 48, 11
+    lid_pattern = cr.pop_group()
+    cr.save()
+    if open_t > 0:
+        tx = 64.0 + (90.0 - 64.0) * open_t
+        ty = 35.0 + (22.0 - 35.0) * open_t
+        sc = 1.0 - 0.50 * open_t
+        cr.translate(tx, ty)
+        cr.rotate(math.radians(-8.0 * open_t))
+        cr.scale(sc, sc)
+        cr.translate(-64, -35)
+    cr.set_source(lid_pattern)
+    cr.paint()
+    cr.restore()
+
+    # ---- number plate / gift tag, opening into the dark box mouth ----
+    px = 27 - 4 * open_t
+    py = 35 - 9 * open_t
+    pw = 74 + 8 * open_t
+    ph = 48 + 4 * open_t
+    pr = 11 + 3 * open_t
     plate0 = dim_color(pal["plate"][0], m["plate_dim"])
     plate1 = dim_color(pal["plate"][1], m["plate_dim"])
+    plate_border = mix_hex(pal["plate_border"], pal["bow"][0], 0.65 * open_t)
     rounded(cr, px, py, pw, ph, pr)
     cr.set_source(lin(px, py, px, py + ph, plate0, plate1, 0.94, 0.94))
     cr.fill_preserve()
-    cr.set_line_width(2.0)
-    cr.set_source_rgba(*rgba(pal["plate_border"], m["border_a"]))
+    if open_t > 0:
+        cr.save()
+        cr.clip()
+        gr3 = cairo.RadialGradient(64, py + 2, 2, 64, py + 14, pw * 0.62)
+        gr3.add_color_stop_rgba(0, *rgba(warm, 0.55 * open_t))
+        gr3.add_color_stop_rgba(0.38, *rgba(pal["glow"], 0.26 * open_t))
+        gr3.add_color_stop_rgba(1, *rgba(pal["glow"], 0.0))
+        cr.set_source(gr3)
+        cr.rectangle(px, py, pw, ph * 0.7)
+        cr.fill()
+        cr.restore()
+        rounded(cr, px, py, pw, ph, pr)
+    cr.set_line_width(2.0 + 0.6 * open_t)
+    cr.set_source_rgba(*rgba(plate_border, m["border_a"]))
     cr.stroke()
     # tiny top highlight on the plate
-    rounded(cr, px + 2.5, py + 2.5, pw - 5, ph - 5, pr - 2)
+    rounded(cr, px + 2.5, py + 2.5, pw - 5, ph - 5, max(2, pr - 2))
     cr.set_line_width(1)
     cr.set_source_rgba(1, 1, 1, 0.07 + 0.06 * m["glow"])
     cr.stroke()
 
+    # ---- sparkles around the popped lid ----
+    if open_t > 0:
+        stars = (
+            (26.0, 20.0, 5.0, pal["bow"][0]),
+            (108.0, 16.0, 5.6, "#fff7ff"),
+            (42.0, 8.0, 3.8, "#fff7ff"),
+            (106.0, 44.0, 4.0, pal["bow"][0]),
+            (20.0, 48.0, 3.2, "#fff7ff"),
+            (112.0, 64.0, 3.6, pal["bow"][0]),
+        )
+        for sx, sy, sr, color in stars:
+            r = sr * (0.45 + 0.55 * open_t)
+            cr.new_sub_path()
+            for i in range(8):
+                ang = -math.pi / 2 + i * (math.pi / 4)
+                rad = r if i % 2 == 0 else r * 0.26
+                x = sx + math.cos(ang) * rad
+                y = sy + math.sin(ang) * rad
+                if i == 0:
+                    cr.move_to(x, y)
+                else:
+                    cr.line_to(x, y)
+            cr.close_path()
+            cr.set_source_rgba(*rgba(color, 0.92 * open_t))
+            cr.fill()
+
     cr.pop_group_to_source()
     cr.paint_with_alpha(alpha)
+
     out = os.path.join(sys.argv[1], name)
     surface.write_to_png(out)
     print("wrote", out)
+
+
+OPEN_FRAMES = (
+    # (frame number, lid-open amount)
+    (1, 0.36),
+    (2, 0.72),
+)
+
+CLOSE_FRAMES = (
+    # (frame number, lid-open amount, fade toward idle)
+    (1, 0.64, 0.34),
+    (2, 0.30, 0.68),
+)
 
 
 def main():
     outdir = sys.argv[1]
     os.makedirs(outdir, exist_ok=True)
     for pal in ("normal", "xmas"):
+        prefix = "gift" if pal == "normal" else "gift-xmas"
         for mode in ("idle", "hover", "active", "empty"):
-            fname = f"gift-{mode}.png" if pal == "normal" else f"gift-xmas-{mode}.png"
-            render(fname, pal, mode)
+            render(f"{prefix}-{mode}.png", pal, mode)
+        for index, t in OPEN_FRAMES:
+            render(f"{prefix}-open-{index}.png", pal, "active", open_t=t)
+        render(f"{prefix}-open.png", pal, "active", open_t=1.0)
+        for index, t, mix in CLOSE_FRAMES:
+            render(f"{prefix}-close-{index}.png", pal, "active",
+                   open_t=t, idle_mix=mix)
 
 
 if __name__ == "__main__":

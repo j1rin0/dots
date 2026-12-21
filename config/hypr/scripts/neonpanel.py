@@ -52,6 +52,7 @@ PEACH = rgb3("peach")
 MINT = rgb3("mint")
 LIME = rgb3("lime")
 ROSE = rgb3("rose")
+YELLOW = rgb3("yellow")
 TEXT = rgb3("text")
 MUTED = rgb3("muted")
 DIM = rgb3("dim")
@@ -86,6 +87,9 @@ def detect_font(family):
 
 
 FONT = UI_FONT if detect_font(UI_FONT) else ICON_FONT
+
+TYPE_ANIM = 0.44       # per-character search pop duration (seconds)
+CARET_HOLD = 0.52      # keep the caret solid while a word is being typed
 RADIUS = 20
 PAD = 26
 SHADOW = 18
@@ -764,9 +768,11 @@ class Panel(Gtk.Window):
             if now - self.filter_anim_start < 0.24:
                 changed = True
             if self.query:
-                anim_chars = any(now - stamp < 0.22 for stamp in self.query_times)
+                latest = self.query_times[-1] if self.query_times else 0.0
+                if now - latest < max(TYPE_ANIM, CARET_HOLD):
+                    changed = True
                 blink_state = int(now * 2.4) % 2
-                if anim_chars or blink_state != self.blink_state:
+                if blink_state != self.blink_state:
                     self.blink_state = blink_state
                     changed = True
 
@@ -1316,15 +1322,26 @@ class Panel(Gtk.Window):
 
     def draw_search(self, cr, x, y, width, tabs):
         now = self.current_time
+        latest = self.query_times[-1] if self.query_times else 0.0
+        typing_age = now - latest if self.query else 1.0
+        pulse = 1.0 - clamp01(typing_age / 0.42)
+
         rounded_path(cr, x, y, width, 34, 11)
         cr.set_source_rgba(*rgba(TEXT, 0.038))
         cr.fill()
+        if pulse > 0.0:
+            # soft accent bloom around the field while keys are landing
+            rounded_path(cr, x, y, width, 34, 11)
+            cr.set_line_width(2.0 + 2.5 * pulse)
+            cr.set_source_rgba(*rgba(PINK, 0.17 * pulse))
+            cr.stroke()
         rounded_path(cr, x, y, width, 34, 11)
         cr.set_line_width(1)
         cr.set_source_rgba(*rgba(PINK if self.query else TEXT,
-                                 0.40 if self.query else 0.09))
+                                 0.46 if self.query else 0.09))
         cr.stroke()
-        mag = self.icon_layout("󰍉", size=14.0, color=MUTED_HEX)
+        mag = self.icon_layout("󰍉", size=14.0,
+                               color=PINK_HI_HEX if pulse > 0.02 else MUTED_HEX)
         cr.move_to(x + 12, y + 6)
         PangoCairo.show_layout(cr, mag)
         cr.save()
@@ -1336,44 +1353,84 @@ class Panel(Gtk.Window):
             newest = None
             for index, char in enumerate(self.query):
                 stamp = self.query_times[index] if index < len(self.query_times) else 0.0
-                local = clamp01((now - stamp) / 0.19)
+                local = clamp01((now - stamp) / TYPE_ANIM)
                 glyph = self.make_layout(
                     escape(char), size=13.5, weight="bold", color=TEXT_HEX
                 )
                 cw, _ch = glyph.get_pixel_size()
                 if local < 1.0:
-                    appear = ease_out_back(local)
-                    appear_a = ease_out_cubic(clamp01(local * 1.5))
-                    rise = (1.0 - appear_a) * 4.5
-                    glyph_scale = 0.62 + 0.38 * appear
+                    # springy pop: small, hot pink and below the baseline, then
+                    # overshoots up into place and settles into the text colour
+                    appear = ease_out_back(clamp01(local * 1.08))
+                    appear_a = ease_out_cubic(clamp01(local * 2.6))
+                    rise = (1.0 - ease_out_back(clamp01(local * 1.12))) * 11.0
+                    glyph_scale = 0.24 + 0.76 * appear
                     cx = cursor_x + cw / 2
                     cy = base_y + 9
+                    halo_a = (1.0 - local) * (1.0 - local) * 0.42
+                    if halo_a > 0.004:
+                        radius = 16.0 + 10.0 * local
+                        grad = cairo.RadialGradient(cx, cy + 1, 1, cx, cy + 1, radius)
+                        grad.add_color_stop_rgba(0, *rgba(PINK, halo_a))
+                        grad.add_color_stop_rgba(0.55, *rgba(ORCHID, halo_a * 0.38))
+                        grad.add_color_stop_rgba(1, *rgba(ORCHID, 0.0))
+                        cr.save()
+                        cr.set_source(grad)
+                        cr.arc(cx, cy + 1, radius, 0, math.tau)
+                        cr.fill()
+                        cr.restore()
                     cr.save()
                     cr.translate(cx, cy)
                     cr.scale(glyph_scale, glyph_scale)
                     cr.translate(-cx, -cy)
                     cr.push_group()
                     cr.move_to(cursor_x, base_y + rise)
-                    PangoCairo.show_layout(cr, glyph)
+                    PangoCairo.show_layout(
+                        cr,
+                        self.make_layout(escape(char), size=13.5, weight="bold",
+                                         color=PINK_HI_HEX),
+                    )
                     cr.pop_group_to_source()
                     cr.paint_with_alpha(appear_a)
+                    settle = ease_out_cubic(clamp01((local - 0.12) / 0.62))
+                    if settle > 0.0:
+                        cr.push_group()
+                        cr.move_to(cursor_x, base_y + rise)
+                        PangoCairo.show_layout(cr, glyph)
+                        cr.pop_group_to_source()
+                        cr.paint_with_alpha(appear_a * settle)
                     cr.restore()
-                    newest = (cursor_x + cw / 2, local)
+                    newest = (cursor_x, cw, local)
                 else:
                     cr.move_to(cursor_x, base_y)
                     PangoCairo.show_layout(cr, glyph)
                 cursor_x += cw + 1.0
             if newest is not None:
-                sx, local = newest
+                nx, cw, local = newest
                 fade = 1.0 - local
-                cr.set_source_rgba(*rgba(PINK, 0.75 * fade))
-                cr.arc(sx, y + 29.5, 1.5 + 1.4 * (1.0 - fade), 0, math.tau)
+                cx = nx + cw / 2
+                # expanding underline pulse under the freshest character
+                ease = ease_out_cubic(clamp01(local * 1.6))
+                pulse_w = max(3.0, cw * (0.45 + 0.75 * ease))
+                rounded_path(cr, cx - pulse_w / 2, y + 29.0, pulse_w, 2.0, 1.0)
+                cr.set_source_rgba(*rgba(PINK, 0.80 * fade * fade))
                 cr.fill()
-                rounded_path(cr, sx - 7 * local, y + 29.0, 14 * local, 1.4, 1)
-                cr.set_source_rgba(*rgba(PINK, 0.45 * fade))
+                cr.set_source_rgba(*rgba(PINK, 0.9 * fade))
+                cr.arc(cx, y + 30.0, 1.3 + 1.9 * (1.0 - fade), 0, math.tau)
                 cr.fill()
-            if self.blink_state == 0:
-                cr.set_source_rgba(*rgba(PINK, 0.9))
+                # tiny warm spark lifting off above the new letter
+                spark_y = y + 7.5 - 8.0 * ease_out_cubic(local)
+                cr.set_source_rgba(*rgba(YELLOW, 0.85 * fade * fade))
+                cr.arc(cx + cw * 0.34, spark_y, 0.5 + 1.5 * fade, 0, math.tau)
+                cr.fill()
+            caret_on = typing_age < CARET_HOLD or self.blink_state == 0
+            if caret_on:
+                glow = 1.0 - clamp01(typing_age / 0.36)
+                if glow > 0.01:
+                    cr.set_source_rgba(*rgba(PINK, 0.26 * glow))
+                    cr.rectangle(cursor_x - 1.5, y + 7, 7, 20)
+                    cr.fill()
+                cr.set_source_rgba(*rgba(PINK, 0.95))
                 cr.rectangle(cursor_x + 1, y + 8, 2, 18)
                 cr.fill()
         else:

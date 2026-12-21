@@ -22,8 +22,10 @@ palette, always staying blue-free.
   `config/fonts/ChakraPetch/`) is the primary UI font across waybar, Cairo
   panels, the welcome card, wofi menus and the lock screen; JetBrainsMono Nerd
   Font stays as the icon fallback and terminal font. Panels and the welcome
-  card run on cached surfaces with a 16 ms tick, per-character spring typing in
-  the search box and a 60 fps-feel title/changelog reveal.
+  card run on cached surfaces with a 16 ms tick; the search box springs each
+  typed letter in with a popping amber/pink bloom, glow halo, expanding
+  underline pulse and a caret that holds steady while you type, plus a 60
+  fps-feel title/changelog reveal.
 - **Lock screen** — `SUPER + L` locks with hyprlock over a blurred wallpaper
   with palette-tinted snow (a separate transparent `snowlock.py` layer, since
   hyprlock cannot animate backgrounds). Lock colours follow the active theme;
@@ -40,8 +42,10 @@ palette, always staying blue-free.
   Right-click for the full app (`btop`, `pavucontrol`, network editor, power menu).
   Workspace numbers are wrapped inside tiny ribbon-present boxes
   (`waybar/assets/gift-*.png`, regenerate with `scripts/render-gifts.py`):
-  bright pink for the active workspace, dim plum for the rest, empty boxes for
-  unused workspaces and red/green presents in Christmas mode.
+  the active one pops its lid open with a warm glow and sparkles, and closes
+  again when you leave; idle ones stay closed plum boxes, unused ones are
+  empty, and Christmas mode swaps in red/green presents with the same open and
+  close animation.
 - **Desktop widgets (opt-in)** — a **Clock** card (gradient time with seconds
   and date), **Calendar** card and **System** card (CPU/memory/disk bars) drawn
   by `desktopwidgets.py` on one click-through BOTTOM layer-shell surface on the
@@ -56,8 +60,9 @@ palette, always staying blue-free.
   calendar and system monitor — all off by default), **Theme** (the live
   wallpaper-derived palette with its source wallpaper and ten role swatches,
   click to copy, plus **Auto theme from wallpaper** to resample) and **About**
-  (version, changelog replay, GitHub). The search box animates each typed
-  letter with a spring rise, scale and fade under a pink cursor; the panel
+  (version, changelog replay, GitHub). The search box pops each typed letter
+  with a spring overshoot, warm glow halo and underlined pulse while typing,
+  with a caret that stays solid until you pause before blinking; the panel
   reopens on the same tab after a toggle. State lives in
   `~/.config/hypr/state/`; with no state files the stock Neon Dusk look is used.
 - **Welcome screen** — the first login after an update plays the v2.1 animated
@@ -75,9 +80,11 @@ palette, always staying blue-free.
   for info). The calendar is a dense 4×3 year sheet with a progress header.
 - **Kitty** — terminal palette recoloured from the wallpaper (open windows
   reload on `SIGUSR1`).
-- **Fastfetch** — torii-gate logo rendered through the kitty graphics protocol,
-  section headers, live RAM/disk/Wi-Fi/battery bars; text colours and the
-  torii artwork are re-rendered from the wallpaper palette.
+- **Fastfetch** — festive Arch Linux logo (gradient Arch “A” in a Santa hat
+  with holly, string lights, ornaments and snowflakes) rendered through the
+  kitty graphics protocol, section headers, live RAM/disk/Wi-Fi/battery bars;
+  text colours and the logo artwork are re-rendered from the wallpaper
+  palette.
 - **Mako** — notification style with wallpaper-tinted background and border.
 - **Typing pop** — a short CC0 bubble pop on every key press, but only while a
   wofi menu or a Cairo panel is open (launcher, calendar, gallery, bar details,
@@ -155,8 +162,8 @@ udev rule (typing pop), and `python-gobject`, `python-cairo`,
   Switching wallpapers in the gallery (`SUPER + W`) re-derives it
   automatically; theme.py recolours in place waybar's CSS, module formats and
   opacity file, the wofi stylesheets, `hyprlock.conf`, `hyprland.lua`
-  borders/shadow, `kitty.conf`, the mako config and fastfetch config + torii
-  logo, then reloads waybar, Hyprland, kitty, mako and desktop widgets. Run it
+  borders/shadow, `kitty.conf`, the mako config and fastfetch config + festive
+  Arch logo, then reloads waybar, Hyprland, kitty, mako and desktop widgets. Run it
   by hand with `~/.config/hypr/scripts/theme.py` (`--print` dumps the palette
   as JSON, `--dry-run` previews, `--no-reload` only writes files, and an
   optional wallpaper path applies that image without changing hyprpaper).
