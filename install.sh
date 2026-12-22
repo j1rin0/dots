@@ -207,9 +207,10 @@ fi
 echo "==> Installing configs into $CONFIG"
 mkdir -p "$CONFIG"
 # Keep the current wallpaper choice across upgrades; fresh installs get the repo default.
-existing_hyprpaper=""
+# Only the path is carried over so monitor-name fixes (e.g. VMs) apply.
+existing_wallpaper=""
 if [[ -f "$CONFIG/hypr/hyprpaper.conf" ]]; then
-    existing_hyprpaper="$(cat "$CONFIG/hypr/hyprpaper.conf")"
+    existing_wallpaper="$(sed -n 's/^[[:space:]]*path[[:space:]]*=[[:space:]]*//p' "$CONFIG/hypr/hyprpaper.conf" | head -1)"
 fi
 for item in hypr waybar wofi kitty fastfetch mako; do
     src="$repo/config/$item"
@@ -218,8 +219,10 @@ for item in hypr waybar wofi kitty fastfetch mako; do
     # Merge, never wipe: existing state/, wallpapers and extra files survive.
     cp -a "$src/." "$CONFIG/$item/"
 done
-if [[ -n $existing_hyprpaper ]]; then
-    printf '%s\n' "$existing_hyprpaper" > "$CONFIG/hypr/hyprpaper.conf"
+if [[ -n $existing_wallpaper && -f "$CONFIG/hypr/hyprpaper.conf" ]]; then
+    escaped_wallpaper="${existing_wallpaper//&/\\&}"
+    sed -i "s|^[[:space:]]*path[[:space:]]*=.*|    path = $escaped_wallpaper|" \
+        "$CONFIG/hypr/hyprpaper.conf"
 fi
 
 # The rice is personal to /home/yuri; retarget text configs for other homes.
@@ -280,6 +283,19 @@ if [[ -x "$CONFIG/hypr/scripts/theme.py" ]]; then
 fi
 if [[ -f "$CONFIG/hypr/scripts/render-xmas.sh" ]]; then
     bash "$CONFIG/hypr/scripts/render-xmas.sh" >/dev/null 2>&1 || true
+fi
+
+# If installing from inside a running Hyprland session, restart hyprpaper so
+# the wildcard monitor config and saved wallpaper apply without a relogin.
+if command -v hyprctl >/dev/null 2>&1 && command -v hyprpaper >/dev/null 2>&1 &&
+   hyprctl monitors >/dev/null 2>&1; then
+    echo "==> Restarting hyprpaper to apply the wallpaper config"
+    pkill -x hyprpaper >/dev/null 2>&1 || true
+    for _ in $(seq 1 20); do
+        pgrep -x hyprpaper >/dev/null 2>&1 || break
+        sleep 0.05
+    done
+    setsid hyprpaper >/dev/null 2>&1 </dev/null &
 fi
 
 # ---------------------------------------------------------------- systemd ---

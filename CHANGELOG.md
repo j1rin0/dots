@@ -46,6 +46,12 @@ Each heading is the update version; commit links point at the GitHub history.
   opens the official installer in kitty, and writes `state/update-available`
   so `SUPER + H` → About shows an update row too. The same version reminds at
   most once a day until updated; offline checks fail silently.
+- **VM / external-monitor wallpaper fix.** Hyprpaper now uses the wildcard
+  monitor (`*`) instead of hardcoded `eDP-1`, so the wallpaper appears on VM
+  displays such as `Virtual-1` and extra monitors. Persistent workspace gifts
+  use `*` too, the wallpaper gallery keeps the wildcard monitor and restarts
+  hyprpaper if needed, and upgrades preserve only the saved wallpaper path
+  while repairing the monitor and restarting hyprpaper inside a live session.
 
 ## v2.1.5 — Changelog moved to the repo root
 ([61ed7d2](https://github.com/j1rin0/dots/commit/61ed7d2b70a1808093faf4dfd308851ee3399714))

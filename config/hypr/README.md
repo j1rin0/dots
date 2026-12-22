@@ -39,6 +39,14 @@ a day per version until the device catches up. `SUPER + H` → **About** also
 shows an update row while a newer release is known. Package installation and
 the udev rule are enabled by the installer, including `update-check.timer`.
 
+## Portability
+`hyprpaper.conf` and Waybar's persistent workspace list use the wildcard
+output (`*`) instead of a fixed `eDP-1`, so the wallpaper and five workspace
+gifts work in VMs (`Virtual-1`) and on external monitors too. The wallpaper
+gallery rewrites the saved monitor to `*`, restarts `hyprpaper` if its IPC
+does not respond, and the installer upgrades preserve your chosen wallpaper
+path while fixing the monitor block.
+
 ## Session
 After installing, log out (or reboot) and pick **Hyprland** in the `ly` display
 manager (press `F2` to cycle sessions), then log in. If a display manager such

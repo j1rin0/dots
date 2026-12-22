@@ -161,23 +161,78 @@ if [[ $pick == "__random__" ]]; then
     pick="${files[RANDOM % ${#files[@]}]}"
 fi
 
-# Persist the choice for the next hyprpaper start.
+# Persist the choice for the next hyprpaper start. Use the wildcard monitor so
+# the saved wallpaper also works on VM outputs and external monitors.
+escaped_pick="${pick//&/\\&}"
 if [[ -f $CONF ]]; then
-    sed -i "s|^[[:space:]]*path[[:space:]]*=.*|    path = $pick|" "$CONF"
+    if grep -qE '^[[:space:]]*path[[:space:]]*=' "$CONF"; then
+        sed -i "s|^[[:space:]]*path[[:space:]]*=.*|    path = $escaped_pick|" "$CONF"
+    else
+        sed -i "\$i\\    path = $escaped_pick" "$CONF"
+    fi
+    if grep -qE '^[[:space:]]*monitor[[:space:]]*=' "$CONF"; then
+        sed -i -E 's|^([[:space:]]*monitor[[:space:]]*=).*|\1 *|' "$CONF"
+    else
+        sed -i "\$i\\    monitor = *" "$CONF"
+    fi
+else
+    mkdir -p "$(dirname "$CONF")"
+    cat >"$CONF" <<EOF
+# Hyprpaper 0.8+ config (special \`wallpaper\` block keyed by monitor)
+splash = 0
+splash_offset = 20
+splash_opacity = 0.8
+ipc = 1
+
+wallpaper {
+    monitor = *
+    path = $pick
+    fit_mode = cover
+}
+EOF
 fi
 
 monitor="$(hyprctl monitors -j 2>/dev/null | jq -r 'first(.[] | select(.focused) | .name) // empty' 2>/dev/null || true)"
-[[ -n $monitor ]] || monitor="eDP-1"
-
-if hyprctl hyprpaper wallpaper "$monitor,$pick" >/dev/null 2>&1; then
-    sleep 0.15
+if [[ -z $monitor ]]; then
+    monitor="$(hyprctl monitors -j 2>/dev/null | jq -r '.[0].name // empty' 2>/dev/null || true)"
 fi
+
+apply_wallpaper() {
+    if [[ -n $monitor ]] && hyprctl hyprpaper wallpaper "$monitor,$pick" >/dev/null 2>&1; then
+        return 0
+    fi
+    hyprctl hyprpaper wallpaper ",$pick" >/dev/null 2>&1 || true
+    hyprctl hyprpaper listactive 2>/dev/null | grep -Fq -- "$pick"
+}
+
+applied=0
+if apply_wallpaper; then
+    applied=1
+fi
+if (( ! applied )); then
+    # hyprpaper may be missing, stale or still holding a per-monitor config
+    # from an older install: restart it so the wildcard config takes effect.
+    pkill -x hyprpaper >/dev/null 2>&1 || true
+    for _ in $(seq 1 20); do
+        pgrep -x hyprpaper >/dev/null 2>&1 || break
+        sleep 0.05
+    done
+    setsid hyprpaper >/dev/null 2>&1 </dev/null &
+    for _ in $(seq 1 40); do
+        hyprctl hyprpaper listactive >/dev/null 2>&1 && break
+        sleep 0.1
+    done
+    if apply_wallpaper; then
+        applied=1
+    fi
+fi
+(( applied )) && sleep 0.15
 
 # Re-derive the Neon Dusk palette from the chosen wallpaper and reload the UI.
 "$HOME/.config/hypr/scripts/theme.py" "$pick" --quiet >/dev/null 2>&1 || true
 
 thumb="$(thumb_for "$pick")"
-if [[ "$(hyprctl hyprpaper listactive 2>/dev/null | sed -n 's/^[^:]*: //p' | head -1)" == "$pick" ]]; then
+if (( applied )); then
     notify "$thumb" "$(pretty "$pick")"
 else
     notify dialog-information "$(pretty "$pick") selected (hyprpaper is not running)"
