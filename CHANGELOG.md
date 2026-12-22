@@ -33,6 +33,12 @@ Each heading is the update version; commit links point at the GitHub history.
   recorded in `state/launcher.json`, and search tokens also match word initials
   (`tfm` → Thunar File Manager, `vsc` → Visual Studio Code, `nf` → Neon Files).
 - **Docs and keybinds** updated for the new launcher, version and themed card.
+- **One-command installer now sets up the whole login.** `install.sh` installs
+  Hyprland and every app the rice uses with pacman, copies configs/fonts,
+  ensures the **Hyprland** session entry exists in
+  `/usr/share/wayland-sessions`, and enables `ly@tty1` when no display manager
+  is configured, so a fresh Arch machine can log straight into Neon Dusk.
+  The README was trimmed to install and keybinds.
 
 ## v2.1.5 — Changelog moved to the repo root
 ([61ed7d2](https://github.com/j1rin0/dots/commit/61ed7d2b70a1808093faf4dfd308851ee3399714))

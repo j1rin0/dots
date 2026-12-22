@@ -3,14 +3,16 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/j1rin0/dots/main/install.sh | bash
 #
-# or from a clone:
-#
-#   ./install.sh
+# On Arch Linux this installs Hyprland + the apps the rice uses, copies the
+# configs and fonts into ~/.config, adds the Hyprland login session and makes
+# sure a display manager is enabled to show it (ly on tty1 if none is set up).
 #
 # Options:
-#   --no-udev     skip the root-owned udev rule (no sudo needed)
-#   --no-bashrc   copy the shell snippet but leave ~/.bashrc untouched
-#   -h, --help    show this help
+#   --no-packages  skip pacman package installation
+#   --no-login     skip the Hyprland login-session / display-manager setup
+#   --no-udev      skip the root-owned keyboard udev rule
+#   --no-bashrc    copy the shell snippet but leave ~/.bashrc untouched
+#   -h, --help     show this help
 set -euo pipefail
 
 REPO_URL="https://github.com/j1rin0/dots"
@@ -22,22 +24,28 @@ Neon Dusk installer — ${REPO_URL}
 
 Usage:
   curl -fsSL https://raw.githubusercontent.com/j1rin0/dots/main/install.sh | bash
-  ./install.sh [--no-udev] [--no-bashrc]
+  ./install.sh [--no-packages] [--no-login] [--no-udev] [--no-bashrc]
 
 Options:
-  --no-udev     skip installing the keyboard udev rule (no sudo prompt)
-  --no-bashrc   leave ~/.bashrc untouched (shell snippet still copied)
-  -h, --help    show this help
+  --no-packages  skip installing packages with pacman
+  --no-login     skip adding the Hyprland login option / enabling a display manager
+  --no-udev      skip installing the keyboard udev rule (no sudo needed for it)
+  --no-bashrc    leave ~/.bashrc untouched (shell snippet still copied)
+  -h, --help     show this help
 EOF
 }
 
+do_packages=1
+do_login=1
 do_udev=1
 do_bashrc=1
 for arg in "$@"; do
     case "$arg" in
-        --no-udev)   do_udev=0 ;;
-        --no-bashrc) do_bashrc=0 ;;
-        -h|--help)   usage; exit 0 ;;
+        --no-packages) do_packages=0 ;;
+        --no-login)    do_login=0 ;;
+        --no-udev)     do_udev=0 ;;
+        --no-bashrc)   do_bashrc=0 ;;
+        -h|--help)     usage; exit 0 ;;
         *)
             echo "install.sh: unknown option: $arg" >&2
             usage >&2
@@ -47,7 +55,7 @@ for arg in "$@"; do
 done
 
 if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
-    echo "Run install.sh as your desktop user, not root (sudo is only used for the udev rule)." >&2
+    echo "Run install.sh as your desktop user, not root (sudo is only used for system setup)." >&2
     exit 1
 fi
 if [[ -z ${HOME:-} || ! -d $HOME ]]; then
@@ -56,6 +64,48 @@ if [[ -z ${HOME:-} || ! -d $HOME ]]; then
 fi
 
 CONFIG="$HOME/.config"
+
+# ---------------------------------------------------------------- sudo ------
+SUDO=()
+if command -v sudo >/dev/null 2>&1; then
+    SUDO=(sudo)
+fi
+need_root() { (( ${#SUDO[@]} )) && return 0; [[ ${EUID:-$(id -u)} -eq 0 ]]; }
+require_sudo() {
+    if ! need_root; then
+        echo "install.sh: sudo is required for packages, login setup and the udev rule." >&2
+        exit 1
+    fi
+}
+
+# Packages the rice needs on Arch Linux.
+PACKAGES=(
+    hyprland hyprpaper hyprlock hypridle hyprpolkitagent
+    xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+    qt5-wayland qt6-wayland
+    waybar wofi kitty mako fastfetch
+    thunar thunar-volman gvfs gvfs-mtp
+    firefox btop pavucontrol
+    imagemagick librsvg jq
+    grim slurp wl-clipboard cliphist playerctl brightnessctl
+    python python-cairo python-gobject python-evdev gtk-layer-shell
+    pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber libpulse
+    network-manager-applet bluez bluez-utils iwd
+    ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols
+    papirus-icon-theme nwg-look polkit libnotify xdg-utils
+)
+
+has_display_manager() {
+    local u
+    [[ -e /etc/systemd/system/display-manager.service ]] && return 0
+    for u in ly@tty1.service ly@tty2.service sddm.service gdm.service lightdm.service greetd.service; do
+        if systemctl is-enabled --quiet "$u" 2>/dev/null ||
+           systemctl is-active --quiet "$u" 2>/dev/null; then
+            return 0
+        fi
+    done
+    return 1
+}
 
 # ---------------------------------------------------------------- source ---
 tmp=""
@@ -91,6 +141,37 @@ else
     if [[ ! -f "$repo/config/hypr/hyprland.lua" ]]; then
         echo "install.sh: download did not contain the expected dots tree." >&2
         exit 1
+    fi
+fi
+
+# -------------------------------------------------------------- packages ---
+if (( do_packages || do_login || do_udev )); then
+    require_sudo
+    echo "==> Requesting administrator privileges (packages, login, udev)"
+    "${SUDO[@]}" -v || {
+        echo "install.sh: sudo authentication failed." >&2
+        exit 1
+    }
+fi
+
+if (( do_packages )); then
+    if command -v pacman >/dev/null 2>&1; then
+        packages=("${PACKAGES[@]}")
+        if (( do_login )) && ! has_display_manager; then
+            packages+=(ly)
+        fi
+        missing_pkgs=()
+        for pkg in "${packages[@]}"; do
+            pacman -Q "$pkg" >/dev/null 2>&1 || missing_pkgs+=("$pkg")
+        done
+        if (( ${#missing_pkgs[@]} > 0 )); then
+            echo "==> Installing ${#missing_pkgs[@]} missing package(s)"
+            "${SUDO[@]}" pacman -S --needed --noconfirm "${missing_pkgs[@]}"
+        else
+            echo "==> All required packages are already installed"
+        fi
+    else
+        echo "==> pacman not found; skipping package install (Arch Linux expected)" >&2
     fi
 fi
 
@@ -202,22 +283,22 @@ fi
 
 # ---------------------------------------------------------------- systemd ---
 echo "==> Installing user services"
-mkdir -p "$CONFIG/systemd/user"
+mkdir -p "$CONFIG/systemd/user" "$CONFIG/systemd/user/default.target.wants"
 for unit in keysound.service sysstat.service; do
     src="$repo/config/systemd/user/$unit"
     [[ -f $src ]] || continue
     install -m 644 "$src" "$CONFIG/systemd/user/$unit"
+    ln -sfn "../$unit" "$CONFIG/systemd/user/default.target.wants/$unit"
 done
 if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
     systemctl --user daemon-reload
     for unit in keysound.service sysstat.service; do
         if ! systemctl --user enable --now "$unit" >/dev/null 2>&1; then
-            echo "    Could not start $unit yet; run 'systemctl --user enable --now $unit' after login."
+            echo "    Could not start $unit yet; it will start after the next login."
         fi
     done
 else
-    echo "    systemd user session not reachable yet; enable after login:"
-    echo "    systemctl --user enable --now keysound.service sysstat.service"
+    echo "    User services enabled for next login."
 fi
 
 # ------------------------------------------------------------------- udev ---
@@ -225,50 +306,94 @@ if (( do_udev )); then
     rule_src="$repo/config/udev/72-input-uaccess.rules"
     rule_dst=/etc/udev/rules.d/72-input-uaccess.rules
     if [[ -f $rule_src ]]; then
-        echo "==> Installing keyboard udev rule (sudo)"
+        echo "==> Installing keyboard udev rule"
         if [[ -e $rule_dst ]]; then
             backup_file "$rule_dst" "udev/72-input-uaccess.rules"
         fi
-        if command -v sudo >/dev/null 2>&1; then
-            if sudo -v && sudo install -Dm644 "$rule_src" "$rule_dst"; then
-                sudo udevadm control --reload >/dev/null 2>&1 || true
-                sudo udevadm trigger --subsystem-match=input >/dev/null 2>&1 || true
-            else
-                echo "    udev rule was not installed; typing pop needs it." >&2
-            fi
-        elif [[ -w /etc/udev/rules.d ]]; then
-            install -Dm644 "$rule_src" "$rule_dst"
-            udevadm control --reload >/dev/null 2>&1 || true
-            udevadm trigger --subsystem-match=input >/dev/null 2>&1 || true
+        if "${SUDO[@]}" install -Dm644 "$rule_src" "$rule_dst"; then
+            "${SUDO[@]}" udevadm control --reload >/dev/null 2>&1 || true
+            "${SUDO[@]}" udevadm trigger --subsystem-match=input >/dev/null 2>&1 || true
         else
-            echo "    sudo not found; skipping udev rule." >&2
+            echo "    udev rule was not installed; typing pop needs it." >&2
         fi
     fi
+fi
+
+# ------------------------------------------------------------------ login ---
+setup_login() {
+    echo "==> Setting up Hyprland login option"
+    local sessions=/usr/share/wayland-sessions
+    if [[ ! -f "$sessions/hyprland.desktop" ]]; then
+        echo "    Adding /usr/share/wayland-sessions/hyprland.desktop"
+        local wdir
+        wdir="$(mktemp -d "${TMPDIR:-/tmp}/neon-dusk-login.XXXXXX")"
+        cat > "$wdir/neon-dusk-session" <<'SH'
+#!/bin/sh
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=Hyprland
+export XDG_SESSION_DESKTOP=Hyprland
+if command -v start-hyprland >/dev/null 2>&1; then
+    exec start-hyprland "$@"
+fi
+exec Hyprland "$@"
+SH
+        cat > "$wdir/hyprland.desktop" <<'DESKTOP'
+[Desktop Entry]
+Name=Hyprland
+Comment=Hyprland with Neon Dusk dotfiles
+Exec=/usr/local/bin/neon-dusk-session
+Type=Application
+DesktopNames=Hyprland
+Keywords=tiling;wayland;compositor;
+DESKTOP
+        "${SUDO[@]}" install -Dm755 "$wdir/neon-dusk-session" /usr/local/bin/neon-dusk-session
+        "${SUDO[@]}" install -Dm644 "$wdir/hyprland.desktop" "$sessions/hyprland.desktop"
+        rm -rf "$wdir"
+    else
+        echo "    Hyprland session entry is ready ($sessions/hyprland.desktop)"
+    fi
+
+    if ! has_display_manager; then
+        if command -v ly-dm >/dev/null 2>&1 || [[ -x /usr/bin/ly-dm ]]; then
+            echo "    Enabling ly login screen on tty1"
+            "${SUDO[@]}" systemctl enable ly@tty1.service >/dev/null
+            "${SUDO[@]}" systemctl disable getty@tty1.service >/dev/null 2>&1 || true
+        else
+            echo "    No display manager found. Install one (e.g. sudo pacman -S ly)" >&2
+            echo "    and enable ly@tty1.service to get the login screen." >&2
+        fi
+    fi
+}
+if (( do_login )); then
+    setup_login
 fi
 
 # ------------------------------------------------------------------ check ---
 echo "==> Checking runtime"
 missing=()
-for cmd in Hyprland hyprctl waybar wofi kitty hyprpaper hyprlock hypridle fastfetch python3; do
+for cmd in start-hyprland Hyprland hyprctl waybar wofi kitty hyprpaper hyprlock hypridle fastfetch python3; do
     command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
 done
 if (( ${#missing[@]} > 0 )); then
     echo "    Missing commands: ${missing[*]}"
-    echo "    Arch: sudo pacman -S hyprland waybar wofi kitty hyprpaper hyprlock hypridle fastfetch python"
 fi
 if command -v python3 >/dev/null 2>&1; then
     missing_py=()
-    for mod in cairo gi evdev; do
-        python3 -c "import $mod" >/dev/null 2>&1 || missing_py+=("$mod")
-    done
+    python3 -c 'import cairo' >/dev/null 2>&1 || missing_py+=(python-cairo)
+    python3 -c 'import gi' >/dev/null 2>&1 || missing_py+=(python-gobject)
+    python3 -c 'import evdev' >/dev/null 2>&1 || missing_py+=(python-evdev)
+    python3 -c 'import gi; gi.require_version("Gtk","3.0"); gi.require_version("GtkLayerShell","0.1"); from gi.repository import Gtk, GtkLayerShell' >/dev/null 2>&1 || missing_py+=(gtk-layer-shell)
     if (( ${#missing_py[@]} > 0 )); then
-        echo "    Missing Python modules: ${missing_py[*]} (Arch: python-cairo python-gobject python-evdev gtk-layer-shell)"
+        echo "    Missing Python modules: ${missing_py[*]}"
     fi
 fi
 
 echo
-echo "Neon Dusk installed. Log out and back in, or run: hyprctl reload"
-echo "Press SUPER + H to open the customize guide."
+echo "Neon Dusk installed."
+if (( do_login )); then
+    echo "Log out (or reboot) and pick Hyprland on the login screen."
+fi
+echo "Already in Hyprland? Press SUPER + R to reload. SUPER + H opens settings."
 if (( backup_ready )); then
     echo "Previous files were backed up to: $backup"
 fi

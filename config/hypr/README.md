@@ -7,9 +7,11 @@ validate with `Hyprland --verify-config`.
 > actual laptop.
 
 ## Install
-On a fresh machine, one command installs the configs, bundled fonts, shell
-snippet, user services and (with one `sudo` prompt) the keyboard `uaccess`
-udev rule:
+On a fresh Arch machine, one command installs Hyprland plus the apps the rice
+needs, copies the configs, bundled fonts, shell snippet and user services,
+adds a **Hyprland** session entry to the login screen, enables `ly` on tty1
+when no display manager is configured, and installs the keyboard `uaccess`
+udev rule (one `sudo` prompt):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/j1rin0/dots/main/install.sh | bash
@@ -20,15 +22,17 @@ The installer backs up anything it replaces to
 deleting `hypr/state`, wallpapers or your chosen wallpaper, keeps `~/.bashrc`
 by sourcing a snippet, replays saved bar/Christmas state and re-derives the
 wallpaper palette after updating.
-Pass `--no-udev` to skip the root-owned udev rule (typing pop stays silent) or
-`--no-bashrc` to leave `~/.bashrc` untouched. From a clone, run
-`./install.sh`.
+Pass `--no-packages` to skip pacman, `--no-login` to skip the login setup,
+`--no-udev` to skip the udev rule (typing pop stays silent) or `--no-bashrc`
+to leave `~/.bashrc` untouched. From a clone, run `./install.sh`.
 
 Update history for every push lives in `CHANGELOG.md` at the repository root.
 
 ## Session
-Log out of KDE, then pick **Hyprland** in the `ly` display manager (press `F2`
-to cycle sessions), and log in.
+After installing, log out (or reboot) and pick **Hyprland** in the `ly` display
+manager (press `F2` to cycle sessions), then log in. If a display manager such
+as SDDM, GDM, LightDM or greetd was already enabled, the installer leaves it
+alone and the Hyprland option appears there instead.
 
 ## Keybinds
 
