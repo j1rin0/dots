@@ -28,6 +28,17 @@ to leave `~/.bashrc` untouched. From a clone, run `./install.sh`.
 
 Update history for every push lives in `CHANGELOG.md` at the repository root.
 
+## Update reminders
+Every device with the dots runs `scripts/update-check.py` at Hyprland login
+and every four hours through `systemd/user/update-check.timer`. It compares
+the local `scripts/release.conf` with the same file on GitHub's `main` branch.
+If the repo is newer it caches `state/update-available`, shows a desktop
+notification with the release name and an **Update now** action (which runs
+`scripts/update.sh` to open the installer in kitty), and repeats at most once
+a day per version until the device catches up. `SUPER + H` → **About** also
+shows an update row while a newer release is known. Package installation and
+the udev rule are enabled by the installer, including `update-check.timer`.
+
 ## Session
 After installing, log out (or reboot) and pick **Hyprland** in the `ly` display
 manager (press `F2` to cycle sessions), then log in. If a display manager such

@@ -196,8 +196,9 @@ for item in hypr waybar wofi kitty fastfetch mako; do
 done
 backup_file "$CONFIG/fonts/ChakraPetch" "config/fonts/ChakraPetch"
 backup_file "$HOME/.local/share/fonts/ChakraPetch" "local/share/fonts/ChakraPetch"
-backup_file "$CONFIG/systemd/user/keysound.service" "config/systemd/user/keysound.service"
-backup_file "$CONFIG/systemd/user/sysstat.service" "config/systemd/user/sysstat.service"
+for unit in keysound.service sysstat.service update-check.service update-check.timer; do
+    backup_file "$CONFIG/systemd/user/$unit" "config/systemd/user/$unit"
+done
 if (( do_udev )); then
     backup_file /etc/udev/rules.d/72-input-uaccess.rules "udev/72-input-uaccess.rules"
 fi
@@ -283,13 +284,21 @@ fi
 
 # ---------------------------------------------------------------- systemd ---
 echo "==> Installing user services"
-mkdir -p "$CONFIG/systemd/user" "$CONFIG/systemd/user/default.target.wants"
+mkdir -p "$CONFIG/systemd/user" \
+         "$CONFIG/systemd/user/default.target.wants" \
+         "$CONFIG/systemd/user/timers.target.wants"
 for unit in keysound.service sysstat.service; do
     src="$repo/config/systemd/user/$unit"
     [[ -f $src ]] || continue
     install -m 644 "$src" "$CONFIG/systemd/user/$unit"
     ln -sfn "../$unit" "$CONFIG/systemd/user/default.target.wants/$unit"
 done
+for unit in update-check.service update-check.timer; do
+    src="$repo/config/systemd/user/$unit"
+    [[ -f $src ]] || continue
+    install -m 644 "$src" "$CONFIG/systemd/user/$unit"
+done
+ln -sfn "../update-check.timer" "$CONFIG/systemd/user/timers.target.wants/update-check.timer"
 if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
     systemctl --user daemon-reload
     for unit in keysound.service sysstat.service; do
@@ -297,6 +306,7 @@ if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/d
             echo "    Could not start $unit yet; it will start after the next login."
         fi
     done
+    systemctl --user enable --now update-check.timer >/dev/null 2>&1 || true
 else
     echo "    User services enabled for next login."
 fi

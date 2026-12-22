@@ -1,0 +1,11 @@
+[Unit]
+Description=Check GitHub for newer Neon Dusk releases
+
+[Timer]
+OnStartupSec=45s
+OnUnitActiveSec=4h
+AccuracySec=1min
+Unit=update-check.service
+
+[Install]
+WantedBy=timers.target

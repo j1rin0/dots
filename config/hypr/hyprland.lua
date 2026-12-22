@@ -77,6 +77,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start sysstat.service")
     -- Animated "what changed" card, once per version.
     hl.exec_cmd("sh -c 'sleep 2.5; $HOME/.config/hypr/scripts/welcome.sh --auto'")
+    -- Remind this device when GitHub has a newer release than release.conf.
+    hl.exec_cmd("sh -c 'sleep 4; $HOME/.config/hypr/scripts/update-check.py'")
     -- Desktop widgets (opt-in from SUPER + H -> Modules): clock, calendar, system.
     hl.exec_cmd("$HOME/.config/hypr/scripts/desktop-widgets.sh reload")
     -- Keep the wallpaper-derived palette in sync even if the wallpaper was

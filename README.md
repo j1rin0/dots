@@ -30,6 +30,10 @@ The installer backs up replaced files to
 deleting your state or wallpapers, and keeps your chosen wallpaper across
 updates. After an update, log out and back in (or press `SUPER + R`).
 
+Installed devices check GitHub at login and every four hours. When a newer
+release is published, a notification with an **Update now** action appears,
+and `SUPER + H` → **About** shows an update row until the device is updated.
+
 ## Keybinds
 
 `SUPER` is the Windows key.

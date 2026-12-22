@@ -1,0 +1,7 @@
+[Unit]
+Description=Neon Dusk update reminder
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/hypr/scripts/update-check.py
+TimeoutStartSec=40

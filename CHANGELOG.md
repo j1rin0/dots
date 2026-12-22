@@ -39,6 +39,13 @@ Each heading is the update version; commit links point at the GitHub history.
   `/usr/share/wayland-sessions`, and enables `ly@tty1` when no display manager
   is configured, so a fresh Arch machine can log straight into Neon Dusk.
   The README was trimmed to install and keybinds.
+- **Update reminders for every device.** Devices running the dots check the
+  repo's `release.conf` at Hyprland login and every four hours via
+  `update-check.timer`. When GitHub has a newer version, `update-check.py`
+  shows a notification with the release name and an **Update now** action that
+  opens the official installer in kitty, and writes `state/update-available`
+  so `SUPER + H` → About shows an update row too. The same version reminds at
+  most once a day until updated; offline checks fail silently.
 
 ## v2.1.5 — Changelog moved to the repo root
 ([61ed7d2](https://github.com/j1rin0/dots/commit/61ed7d2b70a1808093faf4dfd308851ee3399714))
