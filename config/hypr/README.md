@@ -219,6 +219,13 @@ uses the same per-letter side-slide typing animation as the customize panel.
 Use arrows / mouse / scroll to move, Enter to launch, Esc or `SUPER + D` again
 to close. Switching workspaces kills the launcher along with the other panels.
 
+Press `Ctrl+P` or right-click a row to pin/unpin an app: pinned entries get a
+`PINNED` badge and stay at the top. Unpinned entries are sorted by launch count
+and recency, stored with the pinned list in `state/launcher.json`, so frequent
+and recent picks rise while unused apps stay alphabetical. Search tokens match
+names, descriptions, keywords and word initials (`tfm` → Thunar File Manager,
+`vsc` → Visual Studio Code, `nf` → Neon Files).
+
 ## Welcome screen
 The first login after an update opens an animated “what changed” card
 (`scripts/welcome.py`, wrapped by `welcome.sh`). The version 2.2 card prewarms

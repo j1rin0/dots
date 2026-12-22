@@ -23,8 +23,10 @@ the card eases in, rows stagger, the chart draws itself, the selection pill
 glides and the chart reacts to the pointer.
 """
 import argparse
+import json
 import math
 import os
+import re
 import subprocess
 import sys
 import time
@@ -76,6 +78,7 @@ DIM_HEX = hex_of("dim")
 ICON_HEX = hex_of("soft")
 SOFT_HEX = hex_of("soft")
 PINK_HI_HEX = hex_of("pink_hi")
+YELLOW_HEX = hex_of("yellow")
 
 UI_FONT = "Chakra Petch"
 ICON_FONT = "JetBrainsMono Nerd Font"
@@ -164,6 +167,119 @@ def escape(text):
     return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
 
+def word_initials(text):
+    """First letters of a label's words, including camelCase boundaries."""
+    initials = []
+    for chunk in re.split(r"[^0-9A-Za-z]+", text or ""):
+        if not chunk:
+            continue
+        parts = re.findall(
+            r"[A-Z]+(?=[A-Z][a-z]|[0-9]|$)|[A-Z]?[a-z]+|[0-9]+", chunk
+        )
+        for part in parts or [chunk]:
+            initials.append(part[0].lower())
+    return "".join(initials)
+
+
+def is_subsequence(needle, haystack):
+    pos = 0
+    for char in needle:
+        pos = haystack.find(char, pos)
+        if pos < 0:
+            return False
+        pos += 1
+    return True
+
+
+def launcher_state_path():
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
+        os.path.expanduser("~"), ".config"
+    )
+    return os.path.join(base, "hypr", "state", "launcher.json")
+
+
+def load_launcher_state(path=None):
+    """Read pinned apps and launch history, tolerating missing/corrupt state."""
+    path = path or launcher_state_path()
+    favorites, launches = [], {}
+    try:
+        with open(path, encoding="utf-8") as handle:
+            raw = json.load(handle)
+    except (OSError, ValueError, TypeError):
+        raw = {}
+    if not isinstance(raw, dict):
+        return favorites, launches
+    pinned = raw.get("favorites")
+    if isinstance(pinned, list):
+        seen = set()
+        for desktop in pinned:
+            if isinstance(desktop, str) and desktop and desktop not in seen:
+                seen.add(desktop)
+                favorites.append(desktop)
+    history = raw.get("launches")
+    if isinstance(history, dict):
+        for desktop, entry in history.items():
+            if not isinstance(desktop, str) or not isinstance(entry, dict):
+                continue
+            try:
+                count = max(0, int(entry.get("count", 0)))
+                last = max(0.0, float(entry.get("last", 0.0)))
+            except (TypeError, ValueError):
+                continue
+            if count:
+                launches[desktop] = {"count": count, "last": last}
+    return favorites, launches
+
+
+def save_launcher_state(favorites, launches, path=None):
+    """Atomically persist launcher favourites and frecency history."""
+    path = path or launcher_state_path()
+    tmp = None
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = f"{path}.tmp.{os.getpid()}"
+        payload = {
+            "version": 1,
+            "favorites": sorted(favorites),
+            "launches": launches,
+        }
+        with open(tmp, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+        os.replace(tmp, path)
+    except OSError:
+        if tmp:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
+
+def frecency_score(entry, now):
+    """Launch count weighted by how recently the app was last picked."""
+    if not isinstance(entry, dict):
+        return 0.0
+    try:
+        count = max(0, int(entry.get("count", 0)))
+        last = float(entry.get("last", 0.0))
+    except (TypeError, ValueError):
+        return 0.0
+    if count <= 0:
+        return 0.0
+    age = max(0.0, now - last)
+    if age <= 3600:
+        multiplier = 4.0
+    elif age <= 86400:
+        multiplier = 2.5
+    elif age <= 7 * 86400:
+        multiplier = 1.6
+    elif age <= 30 * 86400:
+        multiplier = 1.0
+    else:
+        multiplier = 0.5
+    return count * multiplier
+
+
 class Panel(Gtk.Window):
     def __init__(self, spec):
         super().__init__(type=Gtk.WindowType.TOPLEVEL)
@@ -191,6 +307,8 @@ class Panel(Gtk.Window):
         self.tabs_mode = bool(spec.get("tabs"))
         self.launcher = bool(spec.get("launcher"))
         self.launcher_icons = {}
+        self.launcher_favorites = set()
+        self.launcher_launches = {}
         self.tabs = []
         self.tab_index = 0
         self.sidebar_w = 166.0
@@ -447,6 +565,7 @@ class Panel(Gtk.Window):
                     keywords = " ".join(app.get_keywords() or [])
                 except Exception:
                     keywords = ""
+                label_lower = name.lower()
                 self.menu_items.append({
                     "id": desktop,
                     "label": name,
@@ -455,11 +574,20 @@ class Panel(Gtk.Window):
                     "desc": desc,
                     "keywords": keywords,
                     "gio_icon": app.get_icon(),
+                    "_label_lower": label_lower,
+                    "_label_words": re.findall(r"[a-z0-9]+", label_lower),
+                    "_haystack": " ".join((
+                        name, desc, desktop, keywords,
+                    )).lower(),
+                    "_initials": word_initials(name),
                 })
             except Exception:
                 continue
         self.menu_items.sort(key=lambda item: (item["label"].lower(), item["id"]))
-        self.filtered = list(self.menu_items)
+        pinned, history = load_launcher_state()
+        self.launcher_favorites = set(pinned)
+        self.launcher_launches = history
+        self.filtered = []
         self.section_headers = {}
         self.row_height = 54.0
         self.heading_height = 30.0
@@ -474,7 +602,8 @@ class Panel(Gtk.Window):
         self.target_scroll = 0.0
         self.highlight_y = None
         self.selected = 0 if self.filtered else -1
-        self.total_list_height = len(self.filtered) * self.row_height
+        self.total_list_height = 0.0
+        self.refilter_launcher(keep_anim=True)
 
     def prepare_tabs(self):
         """Tabbed "guide" menu: ``#TAB <name> <-> <icon>`` starts a page."""
@@ -583,6 +712,14 @@ class Panel(Gtk.Window):
 
     def on_key(self, _widget, event):
         name = Gdk.keyval_name(event.keyval) or ""
+        # Modifier presses themselves have printable Unicode keyvals
+        # (e.g. Control_L = U+FFE3) and must never land in the search box.
+        if getattr(event, "is_modifier", False) or name in (
+            "Control_L", "Control_R", "Shift_L", "Shift_R",
+            "Alt_L", "Alt_R", "Meta_L", "Meta_R", "Super_L", "Super_R",
+            "Hyper_L", "Hyper_R", "ISO_Level3_Shift", "Caps_Lock", "Num_Lock",
+        ):
+            return False
         if name in ("Escape",):
             self.quit()
             return True
@@ -602,6 +739,10 @@ class Panel(Gtk.Window):
         return False
 
     def menu_key(self, name, event):
+        if (self.launcher and name.lower() == "p"
+                and event.state & Gdk.ModifierType.CONTROL_MASK):
+            self.toggle_selected_favorite()
+            return True
         if self.tabs_mode:
             if name == "Tab":
                 self.set_tab(self.tab_index + 1)
@@ -636,7 +777,10 @@ class Panel(Gtk.Window):
             return True
         if name in ("Return", "KP_Enter"):
             if 0 <= self.selected < len(visible):
-                print(visible[self.selected]["id"], flush=True)
+                chosen = visible[self.selected]
+                if self.launcher:
+                    self.record_launch(chosen)
+                print(chosen["id"], flush=True)
                 self.quit()
             return True
         if name in ("BackSpace",):
@@ -656,7 +800,132 @@ class Panel(Gtk.Window):
             return True
         return False
 
+    def launcher_relevance(self, item, tokens, query):
+        """None when the query misses; otherwise 0 (best) .. 7 (loosest)."""
+        if not tokens:
+            return 0
+        label = item["_label_lower"]
+        haystack = item["_haystack"]
+        initials = item["_initials"]
+        for token in tokens:
+            if token in haystack:
+                continue
+            if (len(token) >= 2 and initials
+                    and (token in initials
+                         or is_subsequence(token, initials))):
+                continue
+            return None
+        if label == query:
+            return 0
+        if label.startswith(query):
+            return 1
+        words = item["_label_words"]
+        if all(any(word.startswith(token) for word in words)
+               for token in tokens):
+            return 2
+        if query in label:
+            return 3
+        if all(token in label for token in tokens):
+            return 4
+        initials_hit = bool(initials) and (
+            query in initials
+            or (len(query) >= 2 and is_subsequence(query, initials))
+        )
+        token_initials_hit = bool(initials) and all(
+            len(token) >= 2 and (
+                token in initials or is_subsequence(token, initials)
+            )
+            for token in tokens
+        )
+        if initials_hit or token_initials_hit:
+            return 5
+        if all(token in haystack for token in tokens):
+            return 6
+        return 7
+
+    def refilter_launcher(self, keep_anim=False):
+        """Fuzzy-filter apps; favourites first, then frecency, then initials."""
+        now = time.time()
+        tokens = self.query.lower().split()
+        query = self.query.strip().lower()
+        ranked = []
+        for item in self.menu_items:
+            relevance = self.launcher_relevance(item, tokens, query)
+            if relevance is None:
+                continue
+            favorite = item["id"] in self.launcher_favorites
+            score = frecency_score(
+                self.launcher_launches.get(item["id"]), now
+            )
+            ranked.append((item, favorite, relevance, score))
+        if tokens:
+            ranked.sort(key=lambda row: (
+                0 if row[1] else 1,
+                row[2],
+                0.0 if row[1] else -row[3],
+                row[0]["_label_lower"],
+                row[0]["id"],
+            ))
+        else:
+            ranked.sort(key=lambda row: (
+                0 if row[1] else 1,
+                0.0 if row[1] else -row[3],
+                row[0]["_label_lower"],
+                row[0]["id"],
+            ))
+        self.filtered = [row[0] for row in ranked]
+        self.selected = 0 if self.filtered else -1
+        self.view_scroll = 0.0
+        self.target_scroll = 0.0
+        self.highlight_y = None
+        self.total_list_height = len(self.filtered) * self.row_height
+        self.rows_key = None
+        if not keep_anim:
+            self.filter_anim_start = GLib.get_monotonic_time() / 1_000_000
+        self.queue_draw()
+
+    def toggle_selected_favorite(self):
+        if 0 <= self.selected < len(self.filtered):
+            self.toggle_favorite(self.filtered[self.selected])
+
+    def toggle_favorite(self, item):
+        desktop = item["id"]
+        if desktop in self.launcher_favorites:
+            self.launcher_favorites.discard(desktop)
+        else:
+            self.launcher_favorites.add(desktop)
+        save_launcher_state(self.launcher_favorites, self.launcher_launches)
+        self.refilter(keep_anim=True)
+        for index, candidate in enumerate(self.filtered):
+            if candidate["id"] == desktop:
+                self.selected = index
+                break
+        else:
+            self.selected = 0 if self.filtered else -1
+        if self.selected >= 0:
+            self.ensure_selected_visible()
+        self.highlight_y = None
+        self.queue_draw()
+
+    def record_launch(self, item):
+        desktop = item["id"]
+        previous = self.launcher_launches.get(desktop)
+        count = 0
+        if isinstance(previous, dict):
+            try:
+                count = max(0, int(previous.get("count", 0)))
+            except (TypeError, ValueError):
+                count = 0
+        self.launcher_launches[desktop] = {
+            "count": min(count + 1, 100000),
+            "last": time.time(),
+        }
+        save_launcher_state(self.launcher_favorites, self.launcher_launches)
+
     def refilter(self, keep_anim=False):
+        if self.launcher:
+            self.refilter_launcher(keep_anim=keep_anim)
+            return
         tokens = self.query.lower().split()
         if tokens:
             self.filtered = []
@@ -687,6 +956,12 @@ class Panel(Gtk.Window):
         """(item, y, height) for the rows as currently filtered."""
         offsets = []
         y = 0.0
+        if self.launcher:
+            for item in self.filtered:
+                offsets.append((item, y, self.row_height))
+                y += self.row_height
+            self.total_list_height = y
+            return offsets
         filtering = bool(self.query)
         for item in self.menu_items:
             if item["id"] == "-":
@@ -731,11 +1006,19 @@ class Panel(Gtk.Window):
         return None
 
     def on_click(self, _widget, event):
-        if event.button != 1:
-            return False
         if self.spec["mode"] != "menu":
+            if event.button != 1:
+                return False
             self.quit()
             return True
+        if self.launcher and event.button == 3:
+            item = self.row_at(event.y)
+            if item is not None and item in self.filtered:
+                self.selected = self.filtered.index(item)
+                self.toggle_favorite(item)
+            return True
+        if event.button != 1:
+            return False
         if self.tabs_mode:
             for index, (tx, ty, tw, th) in enumerate(self.tab_rects):
                 if tx <= event.x <= tx + tw and ty <= event.y <= ty + th:
@@ -743,6 +1026,8 @@ class Panel(Gtk.Window):
                     return True
         item = self.row_at(event.y)
         if item is not None:
+            if self.launcher:
+                self.record_launch(item)
             print(item["id"], flush=True)
             self.quit()
         return True
@@ -822,6 +1107,7 @@ class Panel(Gtk.Window):
         target = self.highlight_target()
         if self.highlight_y is None:
             self.highlight_y = target
+            changed = True
         elif abs(self.highlight_y - target) > 0.25:
             self.highlight_y += (target - self.highlight_y) * (1 - math.exp(-dt * 28))
             changed = True
@@ -1390,7 +1676,8 @@ class Panel(Gtk.Window):
         self.draw_rows_viewport(cr, x, content_w, now)
 
         if self.launcher:
-            hints = [("↑↓", "move"), ("⏎", "launch"), ("esc", "close")]
+            hints = [("↑↓", "move"), ("⏎", "launch"), ("ctrl p", "pin"),
+                     ("esc", "close")]
         elif tabs:
             hints = [("↑↓", "move"), ("tab", "tabs"), ("⏎", "select"),
                      ("esc", "close")]
@@ -1739,8 +2026,31 @@ class Panel(Gtk.Window):
             )
             cr.move_to(label_x, y + 27)
             PangoCairo.show_layout(cr, desc)
-        if item["value"]:
+        if self.launcher and item["id"] in self.launcher_favorites:
+            self.pin_chip(cr, x + width - 8, y + 16)
+        elif item["value"]:
             self.value_chip(cr, x + width - 8, y + 16, item["value"])
+
+    def pin_chip(self, cr, right_x, y):
+        layout = self.make_layout(
+            f'<span foreground="{YELLOW_HEX}" weight="bold">PINNED</span>',
+            size=8.4, family=MONO_FONT,
+        )
+        tw, th = layout.get_pixel_size()
+        chip_w = tw + 18
+        chip_x = right_x - chip_w
+        rounded_path(cr, chip_x, y, chip_w, 20, 6)
+        cr.set_source_rgba(*rgba(YELLOW, 0.10))
+        cr.fill()
+        rounded_path(cr, chip_x, y, chip_w, 20, 6)
+        cr.set_line_width(1)
+        cr.set_source_rgba(*rgba(YELLOW, 0.28))
+        cr.stroke()
+        cr.set_source_rgba(*rgba(YELLOW, 0.95))
+        cr.arc(chip_x + 9, y + 10, 2.2, 0, math.tau)
+        cr.fill()
+        cr.move_to(chip_x + 14, y + (20 - th) / 2)
+        PangoCairo.show_layout(cr, layout)
 
     def draw_tab_sidebar(self, cr, x, y, intro):
         count = len(self.tabs)

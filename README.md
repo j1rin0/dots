@@ -11,8 +11,7 @@ deliberate exception: each update dresses it in its own release theme and name.
 > **Entirely vibecoded.**
 
 Every update is listed newest-first in
-[`CHANGELOG.md`](CHANGELOG.md). Planned polish and upgrades live in
-[`todo/TODO.txt`](todo/TODO.txt).
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ## What's inside
 
@@ -77,8 +76,12 @@ Every update is listed newest-first in
   application icons, names and descriptions, multi-word live filtering across
   names/descriptions/keywords, arrow-key navigation, mouse hover/click and
   scrolling. The search box uses the same per-letter side-slide typing
-  animation as the panels. The same key closes it, `Esc` dismisses it and
-  workspace switches close it; Enter launches the selected application.
+  animation as the panels. Pin favourites with `Ctrl+P` or right-click (a
+  `PINNED` badge keeps them on top); unpinned apps sort by launch count and
+  recency saved in `state/launcher.json`, and search also matches initials
+  (`tfm` → Thunar File Manager, `nf` → Neon Files). The same key closes it,
+  `Esc` dismisses it and workspace switches close it; Enter launches the
+  selected application.
 - **Welcome screen** — the first login after an update plays the v2.2 animated
   “what changed” card: a cached nebula backdrop, a letter-staggered gradient
   title and changelog rows that slide in one at a time. It prewarms its

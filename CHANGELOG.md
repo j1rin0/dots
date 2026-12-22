@@ -27,11 +27,11 @@ Each heading is the update version; commit links point at the GitHub history.
   The desktop palette stays wallpaper-derived and blue-free.
 - **Changelog headings use version numbers** (`v2.2`, `v2.1.5`, …) instead of
   dates, still sorted newest → oldest.
-- **Upgrade To-do list**: added `todo/TODO.txt` in the repository root with
-  prioritised ideas for the next updates (launcher favourites/frecency,
-  migrating the remaining wofi popups to Cairo, installer dependency checks and
-  CI smoke tests, theme caching, accessibility/reduced motion, multi-monitor
-  placement, idle performance profiling and hardware fallbacks).
+- **Launcher favourites, frecency & fuzzy initials.** Press `Ctrl+P` or
+  right-click a row to pin or unpin that app: pinned entries get a `PINNED`
+  badge and stay at the top. Unpinned apps sort by launch count and recency
+  recorded in `state/launcher.json`, and search tokens also match word initials
+  (`tfm` → Thunar File Manager, `vsc` → Visual Studio Code, `nf` → Neon Files).
 - **Docs and keybinds** updated for the new launcher, version and themed card.
 
 ## v2.1.5 — Changelog moved to the repo root
