@@ -11,7 +11,8 @@ deliberate exception: each update dresses it in its own release theme and name.
 > **Entirely vibecoded.**
 
 Every update is listed newest-first in
-[`CHANGELOG.md`](CHANGELOG.md).
+[`CHANGELOG.md`](CHANGELOG.md). Planned polish and upgrades live in
+[`todo/TODO.txt`](todo/TODO.txt).
 
 ## What's inside
 
@@ -83,9 +84,10 @@ Every update is listed newest-first in
   title and changelog rows that slide in one at a time. It prewarms its
   surfaces so the reveal runs near 60 fps, closes itself after 18 seconds or on
   any key/click, and is replayable from Customize → About → its update-themed
-  entry. Every update gives the card a new name and colour theme (`release.conf`
-  + `UPDATE_THEME` in `welcome.py`); v2.2 is **Blue Christmas** (midnight blue,
-  frost blue, icicles and star gold). Its version is remembered in
+  entry. Every update gives the card a new big-title name and colour theme
+  (`release.conf` + `UPDATE_THEME` in `welcome.py`); v2.2's title is
+  **Blue Christmas** (midnight blue, frost blue, icicles and star gold) while
+  Neon Dusk stays as the small version badge. Its version is remembered in
   `state/welcome`, so it shows once per update.
 - **Cairo panels** — the app launcher, bar details, customize guide, settings,
   power menu and widget picker are drawn by `neonpanel.py` (GTK + Cairo +

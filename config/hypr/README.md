@@ -226,12 +226,14 @@ its backdrop, gradient title, card chrome and row surfaces before it maps, so
 the reveal holds ~60 fps on the Vega 8: the title's letters drop in one at a
 time, the changelog rows slide in with a soft stagger, nebula particles drift
 behind the card, and it closes itself after 18 seconds — or on any key, click
-or `Esc`. **Every update gives the card a new name and colour theme**: change
+or `Esc`. **Every update gives the card a new title and colour theme**: change
 `RELEASE_VERSION` / `RELEASE_NAME` / `RELEASE_TAB` in `scripts/release.conf`
-and `UPDATE_THEME` in `scripts/welcome.py`. v2.2 is **Blue Christmas** with
-midnight blue surfaces, frost-blue/icy accents and star-gold highlights; it is
-replayable from **Customize → About → Blue Christmas · v2.2**. The version it
-has already shown lives in `state/welcome`, so it appears once per update;
+and `UPDATE_THEME` in `scripts/welcome.py`. The big gradient title renders
+`RELEASE_NAME` (auto-shrinking if needed) while Neon Dusk remains the small
+version badge. v2.2's title is **Blue Christmas** with midnight blue surfaces,
+frost-blue/icy accents and star-gold highlights; it is replayable from
+**Customize → About → Blue Christmas · v2.2**. The version it has already
+shown lives in `state/welcome`, so it appears once per update;
 `welcome.sh --force` ignores that check.
 
 ### Christmas mode

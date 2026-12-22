@@ -20,11 +20,18 @@ Each heading is the update version; commit links point at the GitHub history.
   `RELEASE_TAB`).
 - **Update-themed What's new card.** Every update now gets a fresh name and a
   colour theme of its own; v2.2 is **Blue Christmas** with midnight blue
-  surfaces, frost blue/icy accents, star gold highlights and a new name in the
-  Customize → About entry. The card's content was refreshed for the launcher
-  release. The desktop palette stays wallpaper-derived and blue-free.
+  surfaces, frost blue/icy accents and star gold highlights. The big gradient
+  title itself shows the update name (`BLUE CHRISTMAS` for v2.2) while Neon
+  Dusk stays as the small version badge, and the Customize → About entry is
+  renamed to match. The card's content was refreshed for the launcher release.
+  The desktop palette stays wallpaper-derived and blue-free.
 - **Changelog headings use version numbers** (`v2.2`, `v2.1.5`, …) instead of
   dates, still sorted newest → oldest.
+- **Upgrade To-do list**: added `todo/TODO.txt` in the repository root with
+  prioritised ideas for the next updates (launcher favourites/frecency,
+  migrating the remaining wofi popups to Cairo, installer dependency checks and
+  CI smoke tests, theme caching, accessibility/reduced motion, multi-monitor
+  placement, idle performance profiling and hardware fallbacks).
 - **Docs and keybinds** updated for the new launcher, version and themed card.
 
 ## v2.1.5 — Changelog moved to the repo root

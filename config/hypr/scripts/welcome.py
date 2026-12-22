@@ -105,7 +105,7 @@ CHANGES = [
      "This card wears its own frost-blue, icicle and star-gold release colours.",
      PEACH),
     ("󰂚", "A fresh name every update",
-     "The About entry and card heading change with each release: Blue Christmas.",
+     "The big title and About entry change with each release: Blue Christmas.",
      MINT),
     ("󰒓", "Version 2.2",
      "About, the panel footer and the welcome badge now all report v2.2.",
@@ -301,18 +301,35 @@ class Welcome(Gtk.Window):
         self.title_y = self.eyebrow_y + 22
         self.title_size = 58.0
 
-        self.title_layout = self.layout(
-            f'<span foreground="{WHITE_HEX}" weight="bold">NEON DUSK</span>',
-            self.title_size, cache=False,
+        safe_name = (
+            self.release_name.replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .upper()
         )
-        self.title_w, self.title_h = self.title_layout.get_pixel_size()
+        # The big gradient title IS the update name, so every release gets a
+        # fresh headline; Neon Dusk stays as the small version badge.
+        self.title_text = self.release_name.upper()
+        title_markup = (
+            f'<span foreground="{WHITE_HEX}" weight="bold">{safe_name}</span>'
+        )
+        max_title_w = 880 - self.pad * 2
+        while True:
+            self.title_layout = self.layout(
+                title_markup, self.title_size, cache=False,
+            )
+            self.title_w, self.title_h = self.title_layout.get_pixel_size()
+            if self.title_w <= max_title_w or self.title_size <= 34.0:
+                break
+            self.title_size -= 2.0
         self.title_cells = []
-        text = "NEON DUSK"
+        text = self.title_text
+        total_bytes = len(text.encode("utf-8"))
         byte = 0
         for index, char in enumerate(text):
             start_pos = self.title_layout.index_to_pos(byte)
             next_byte = byte + len(char.encode("utf-8"))
-            if next_byte < len(text):
+            if next_byte < total_bytes:
                 end_x = self.title_layout.index_to_pos(next_byte).x / Pango.SCALE
             else:
                 end_x = float(self.title_w)
@@ -322,15 +339,9 @@ class Welcome(Gtk.Window):
             byte = next_byte
 
         self.subtitle_y = self.title_y + self.title_h
-        safe_name = (
-            self.release_name.replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .upper()
-        )
         self.eyebrow = self.layout(
             f'<span foreground="{hexcolor(MINT)}" weight="bold">'
-            f"{safe_name} &#183; WHAT CHANGED</span>",
+            "WHAT &#183; CHANGED</span>",
             10.5,
         )
         self.subtitle = self.layout(
